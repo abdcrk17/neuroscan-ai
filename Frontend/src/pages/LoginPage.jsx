@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, User, AlertCircle } from 'lucide-react';
+import { Lock, User, AlertCircle, UserCircle, Stethoscope } from 'lucide-react';
 import Header from '../components/Header';
 import './LoginPage.css';
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const [role, setRole] = useState('medecin'); // 'medecin' ou 'patient'
   const [credentials, setCredentials] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -19,40 +20,19 @@ const LoginPage = () => {
     setIsLoading(true);
     setError('');
 
-    /* 
-      TODO: Intégration Backend - Authentification JWT
-      
-      try {
-        const response = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(credentials)
-        });
-        
-        const data = await response.json();
-        
-        if (response.ok) {
-          // 1. Stocker le token JWT (ex: localStorage ou context)
-          localStorage.setItem('token', data.token);
-          
-          // 2. Rediriger vers l'espace sécurisé
-          navigate('/dashboard');
-        } else {
-          setError(data.message || 'Identifiants incorrects');
-        }
-      } catch (err) {
-        setError('Erreur de connexion au serveur');
-      } finally {
-        setIsLoading(false);
-      }
-    */
-
-    // Simulation pour la démonstration
+    // Simulation de l'appel backend pour la démonstration
     setTimeout(() => {
       if (credentials.email && credentials.password) {
-        // Succès simulé
+        // En vrai, le backend validerait l'email/mdp et renverrait le rôle dans le token
         localStorage.setItem('isAuthenticated', 'true');
-        navigate('/dashboard');
+        localStorage.setItem('userRole', role);
+        
+        // Redirection logique en fonction du rôle sélectionné
+        if (role === 'medecin') {
+          navigate('/dashboard');
+        } else {
+          navigate('/dashboard-client');
+        }
       } else {
         setError('Veuillez remplir tous les champs.');
         setIsLoading(false);
@@ -66,11 +46,35 @@ const LoginPage = () => {
       
       <main className="login-main page-container">
         <div className="login-card card animate-fade-in">
+          
+          <div className="role-tabs">
+            <button 
+              className={`role-tab ${role === 'medecin' ? 'active' : ''}`}
+              onClick={() => { setRole('medecin'); setError(''); }}
+              type="button"
+            >
+              <Stethoscope size={18} />
+              Je suis Médecin
+            </button>
+            <button 
+              className={`role-tab ${role === 'patient' ? 'active' : ''}`}
+              onClick={() => { setRole('patient'); setError(''); }}
+              type="button"
+            >
+              <UserCircle size={18} />
+              Je suis Patient
+            </button>
+          </div>
+
           <div className="login-header">
             <div className="login-icon-wrapper">
-              <Lock size={32} color="var(--color-primary)" />
+              {role === 'medecin' ? (
+                <Lock size={32} color="var(--color-primary)" />
+              ) : (
+                <UserCircle size={32} color="var(--color-primary)" />
+              )}
             </div>
-            <h2>Accès Professionnel</h2>
+            <h2>{role === 'medecin' ? 'Accès Professionnel' : 'Espace Patient'}</h2>
             <p>Connectez-vous pour accéder à Neuroscan AI</p>
           </div>
 
@@ -90,7 +94,7 @@ const LoginPage = () => {
                   type="text" 
                   id="email" 
                   name="email"
-                  placeholder="dr.dupont@hopital.fr"
+                  placeholder={role === 'medecin' ? "dr.dupont@hopital.fr" : "jean.dupont@email.com"}
                   value={credentials.email}
                   onChange={handleChange}
                   required
@@ -132,7 +136,11 @@ const LoginPage = () => {
           </form>
           
           <div className="login-footer">
-            <p>Système réservé au personnel médical autorisé. Toute tentative d'accès frauduleux est surveillée.</p>
+            {role === 'medecin' ? (
+              <p>Système réservé au personnel médical autorisé. Toute tentative d'accès frauduleux est surveillée.</p>
+            ) : (
+              <p>Consultez vos résultats médicaux de manière sécurisée et confidentielle.</p>
+            )}
           </div>
         </div>
       </main>

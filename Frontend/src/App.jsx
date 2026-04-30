@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage';
 import UploadPage from './pages/UploadPage';
 import ResultsPage from './pages/ResultsPage';
 import Dashboard from './pages/Dashboard';
+import ClientDashboard from './pages/ClientDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -33,6 +34,13 @@ function App() {
         <Route path="/dashboard" element={
           <ProtectedRoute>
             <Dashboard />
+          </ProtectedRoute>
+        } />
+
+        {/* Client/Patient Dashboard (Protected) */}
+        <Route path="/dashboard-client" element={
+          <ProtectedRoute>
+            <ClientDashboard />
           </ProtectedRoute>
         } />
       </Routes>

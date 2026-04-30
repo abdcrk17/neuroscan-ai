@@ -1,0 +1,41 @@
+.client-header {
+  justify-content: space-between;
+}
+
+.header-info h2 {
+  font-size: 1.25rem;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.patient-alert-card {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem 2rem;
+  background-color: var(--color-secondary-light);
+  border: 1px solid #bae6fd;
+}
+
+.alert-icon {
+  background-color: white;
+  padding: 1rem;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+}
+
+.alert-text h4 {
+  color: var(--color-text-main);
+  font-size: 1.125rem;
+  margin-bottom: 0.25rem;
+}
+
+.alert-text p {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.badge-warning {
+  background-color: #fef3c7;
+  color: #92400e;
+}
