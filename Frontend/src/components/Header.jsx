@@ -7,6 +7,7 @@ const Header = () => {
   const navigate = useNavigate();
   // On vérifie si l'utilisateur est connecté via le localStorage
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+  const userRole = localStorage.getItem('userRole');
 
   const handleLogout = () => {
     localStorage.removeItem('isAuthenticated');
@@ -27,7 +28,9 @@ const Header = () => {
         <nav className="header-nav">
           {isAuthenticated ? (
             <>
-              <Link to="/upload" className="nav-link">Nouvelle Analyse</Link>
+              {userRole === 'medecin' && (
+                <Link to="/upload" className="nav-link">Nouvelle Analyse</Link>
+              )}
               <Link to="/dashboard" className="nav-link">
                 <Activity size={18} />
                 Mon Espace

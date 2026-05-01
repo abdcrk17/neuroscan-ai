@@ -1,15 +1,15 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, Clock, Settings, FileSearch } from 'lucide-react';
+import { NavLink, Link } from 'react-router-dom';
+import { LayoutDashboard, Users, Clock, Settings, Brain } from 'lucide-react';
 import './Sidebar.css';
 
 const Sidebar = () => {
   return (
     <aside className="sidebar">
-      <div className="sidebar-brand">
-        <FileSearch className="lucide-icon" size={24} color="var(--color-primary)" />
-        <span>Neuroscan AI</span>
-      </div>
+      <Link to="/" className="sidebar-brand" style={{ textDecoration: 'none', color: 'inherit', display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '1.5rem', borderBottom: '1px solid var(--color-border)' }}>
+        <Brain className="lucide-icon" size={24} color="var(--color-primary)" />
+        <span style={{ fontWeight: 600, fontSize: '1.25rem', color: 'var(--color-primary)' }}>Neuroscan AI</span>
+      </Link>
       
       <nav className="sidebar-nav">
         <NavLink 
