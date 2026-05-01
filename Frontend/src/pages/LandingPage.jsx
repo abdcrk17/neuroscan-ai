@@ -6,6 +6,8 @@ import './LandingPage.css';
 
 const LandingPage = () => {
   const navigate = useNavigate();
+  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+  const userRole = localStorage.getItem('userRole');
 
   return (
     <div className="landing-layout">
@@ -21,12 +23,19 @@ const LandingPage = () => {
               Une solution de pointe pour la détection précoce et précise des tumeurs cérébrales. Conçu par et pour les professionnels de santé, cet outil sécurisé optimise votre flux de travail clinique.
             </p>
             <div className="hero-actions">
-              <button 
-                onClick={() => navigate('/upload')} 
-                className="btn-primary btn-large"
-              >
-                Nouvelle Analyse IRM
-              </button>
+              {!isAuthenticated ? (
+                <button onClick={() => navigate('/login')} className="btn-primary btn-large">
+                  Accéder à la plateforme
+                </button>
+              ) : userRole === 'patient' ? (
+                <button onClick={() => navigate('/dashboard-client')} className="btn-primary btn-large">
+                  Consulter mon dossier
+                </button>
+              ) : (
+                <button onClick={() => navigate('/upload')} className="btn-primary btn-large">
+                  Nouvelle Analyse IRM
+                </button>
+              )}
             </div>
           </div>
         </section>
