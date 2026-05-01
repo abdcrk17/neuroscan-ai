@@ -1,9 +1,19 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Brain, Activity } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Brain, Activity, LogOut } from 'lucide-react';
 import './Header.css';
 
 const Header = () => {
+  const navigate = useNavigate();
+  // On vérifie si l'utilisateur est connecté via le localStorage
+  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+
+  const handleLogout = () => {
+    localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('userRole');
+    navigate('/login');
+  };
+
   return (
     <header className="main-header border-b">
       <div className="header-container">
@@ -15,14 +25,27 @@ const Header = () => {
         </Link>
         
         <nav className="header-nav">
-          <Link to="/upload" className="nav-link">Nouvelle Analyse</Link>
-          <Link to="/dashboard" className="nav-link">
-            <Activity size={18} />
-            Espace Praticien
-          </Link>
-          <Link to="/login" className="btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
-            Connexion
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link to="/upload" className="nav-link">Nouvelle Analyse</Link>
+              <Link to="/dashboard" className="nav-link">
+                <Activity size={18} />
+                Mon Espace
+              </Link>
+              <button 
+                onClick={handleLogout} 
+                className="btn-secondary" 
+                style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}
+              >
+                <LogOut size={16} />
+                Déconnexion
+              </button>
+            </>
+          ) : (
+            <Link to="/login" className="btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
+              Connexion
+            </Link>
+          )}
         </nav>
       </div>
     </header>
