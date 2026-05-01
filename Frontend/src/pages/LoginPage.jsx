@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Lock, User, AlertCircle, UserCircle, Stethoscope } from 'lucide-react';
 import Header from '../components/Header';
 import './LoginPage.css';
@@ -136,6 +136,9 @@ const LoginPage = () => {
           </form>
           
           <div className="login-footer">
+            <p style={{ marginBottom: '1rem' }}>
+              Vous n'avez pas encore de compte ? <Link to="/register" className="forgot-password">S'inscrire ici</Link>
+            </p>
             {role === 'medecin' ? (
               <p>Système réservé au personnel médical autorisé. Toute tentative d'accès frauduleux est surveillée.</p>
             ) : (

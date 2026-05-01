@@ -9,6 +9,7 @@ import ResultsPage from './pages/ResultsPage';
 import Dashboard from './pages/Dashboard';
 import ClientDashboard from './pages/ClientDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
+import SignupPage from './pages/SignupPage';
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         {/* Public / Generic Routes */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<SignupPage />} />
         
         {/* Clinical Application Routes (Protected) */}
         <Route path="/upload" element={

@@ -42,9 +42,14 @@ const Header = () => {
               </button>
             </>
           ) : (
-            <Link to="/login" className="btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
-              Connexion
-            </Link>
+            <div style={{ display: 'flex', gap: '0.75rem' }}>
+              <Link to="/login" className="btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', backgroundColor: 'transparent', border: '1px solid var(--color-border)' }}>
+                Connexion
+              </Link>
+              <Link to="/register" className="btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
+                S'inscrire
+              </Link>
+            </div>
           )}
         </nav>
       </div>
