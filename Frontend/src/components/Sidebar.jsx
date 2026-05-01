@@ -29,17 +29,23 @@ const Sidebar = () => {
           <span>Nouveau Patient</span>
         </NavLink>
 
-        <a href="#" className="sidebar-link">
+        <NavLink 
+          to="/history" 
+          className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}
+        >
           <Clock size={20} />
           <span>Historique Brut</span>
-        </a>
+        </NavLink>
 
         <div className="sidebar-divider"></div>
         
-        <a href="#" className="sidebar-link">
+        <NavLink 
+          to="/settings" 
+          className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}
+        >
           <Settings size={20} />
           <span>Paramètres</span>
-        </a>
+        </NavLink>
       </nav>
       
       <div className="sidebar-footer">

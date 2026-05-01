@@ -10,6 +10,8 @@ import Dashboard from './pages/Dashboard';
 import ClientDashboard from './pages/ClientDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import SignupPage from './pages/SignupPage';
+import HistoryPage from './pages/HistoryPage';
+import SettingsPage from './pages/SettingsPage';
 
 function App() {
   return (
@@ -43,6 +45,18 @@ function App() {
         <Route path="/dashboard-client" element={
           <ProtectedRoute>
             <ClientDashboard />
+          </ProtectedRoute>
+        } />
+
+        {/* Generic Protected Routes (History, Settings) */}
+        <Route path="/history" element={
+          <ProtectedRoute>
+            <HistoryPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/settings" element={
+          <ProtectedRoute>
+            <SettingsPage />
           </ProtectedRoute>
         } />
       </Routes>

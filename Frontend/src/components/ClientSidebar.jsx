@@ -21,17 +21,23 @@ const ClientSidebar = () => {
           <span>Mon Dossier</span>
         </NavLink>
         
-        <a href="#" className="sidebar-link">
+        <NavLink 
+          to="/history" 
+          className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}
+        >
           <FileText size={20} />
           <span>Documents & Résultats</span>
-        </a>
+        </NavLink>
 
         <div className="sidebar-divider"></div>
         
-        <a href="#" className="sidebar-link">
+        <NavLink 
+          to="/settings" 
+          className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}
+        >
           <Settings size={20} />
           <span>Mes Paramètres</span>
-        </a>
+        </NavLink>
       </nav>
       
       <div className="sidebar-footer">
