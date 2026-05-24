@@ -2,7 +2,24 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UploadCloud, File, AlertCircle, CheckCircle2, User } from 'lucide-react';
 import Header from '../../layouts/Header';
+import { motion } from 'framer-motion';
+import Tilt from 'react-parallax-tilt';
 import './UploadPage.css';
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15
+    }
+  }
+};
 
 const UploadPage = () => {
   const navigate = useNavigate();
@@ -88,8 +105,13 @@ const UploadPage = () => {
           <p>Importez l'imagerie médicale du patient pour détection assistée par IA</p>
         </div>
 
-        <div className="upload-content">
-          <form className="upload-form card animate-fade-in" onSubmit={handleSubmit}>
+        <motion.div 
+          className="upload-content"
+          initial="hidden"
+          animate="visible"
+          variants={staggerContainer}
+        >
+          <motion.form variants={fadeUp} className="upload-form card" onSubmit={handleSubmit}>
             
             {/* Formulaire Patient */}
             <div className="form-section">
@@ -132,12 +154,14 @@ const UploadPage = () => {
                 Fichier IRM
               </h3>
               
-              <div 
+              <motion.div 
                 className={`drop-zone ${dragActive ? 'active' : ''} ${file ? 'has-file' : ''}`}
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
                 onDragOver={handleDrag}
                 onDrop={handleDrop}
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.99 }}
               >
                 <input 
                   type="file" 
@@ -167,7 +191,7 @@ const UploadPage = () => {
                     </button>
                   </div>
                 )}
-              </div>
+              </motion.div>
             </div>
 
             {/* Statut de progression (Visible seulement pendant la soumission) */}
@@ -193,11 +217,11 @@ const UploadPage = () => {
               </button>
             </div>
             
-          </form>
+          </motion.form>
 
           {/* Info Side Panel */}
-          <aside className="upload-info">
-            <div className="info-card">
+          <motion.aside variants={fadeUp} className="upload-info">
+            <Tilt tiltMaxAngleX={3} tiltMaxAngleY={3} glareEnable={true} glareMaxOpacity={0.05} scale={1.02} transitionSpeed={1000} className="info-card">
               <AlertCircle size={24} color="var(--color-primary)" />
               <h4>Instructions Cliniques</h4>
               <ul>
@@ -205,9 +229,9 @@ const UploadPage = () => {
                 <li>Le format DICOM est recommandé pour conserver les métadonnées.</li>
                 <li>Pensez à anonymiser toutes les informations non requises avant l'upload si votre système PAC local ne le fait pas.</li>
               </ul>
-            </div>
-          </aside>
-        </div>
+            </Tilt>
+          </motion.aside>
+        </motion.div>
       </main>
     </div>
   );

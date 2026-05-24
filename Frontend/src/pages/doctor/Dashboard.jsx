@@ -2,7 +2,24 @@ import React from 'react';
 import Sidebar from '../../layouts/Sidebar';
 import Header from '../../layouts/Header';
 import { Search, Filter, TrendingUp, AlertTriangle, Users } from 'lucide-react';
+import { motion } from 'framer-motion';
+import Tilt from 'react-parallax-tilt';
 import '../../styles/dashboard.css';
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
 
 const Dashboard = () => {
   // Mock Data
@@ -20,7 +37,12 @@ const Dashboard = () => {
       <div className="dashboard-main">
         <Header />
 
-        <div className="page-container animate-fade-in">
+        <motion.div 
+          className="page-container"
+          initial="hidden"
+          animate="visible"
+          variants={staggerContainer}
+        >
           
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
             <div>
@@ -31,7 +53,8 @@ const Dashboard = () => {
 
           {/* Stats Cards */}
           <div className="stats-grid">
-            <div className="stat-card card">
+            <motion.div variants={fadeUp}>
+              <Tilt tiltMaxAngleX={5} tiltMaxAngleY={5} glareEnable={true} glareMaxOpacity={0.05} scale={1.02} transitionSpeed={1000} className="stat-card card">
               <div className="stat-icon bg-blue">
                  <Users size={24} color="var(--color-primary)" />
               </div>
@@ -40,9 +63,11 @@ const Dashboard = () => {
                 <span className="stat-value">1,284</span>
                 <span className="stat-trend positive">+12% ce mois</span>
               </div>
-            </div>
+              </Tilt>
+            </motion.div>
             
-            <div className="stat-card card">
+            <motion.div variants={fadeUp}>
+              <Tilt tiltMaxAngleX={5} tiltMaxAngleY={5} glareEnable={true} glareMaxOpacity={0.05} scale={1.02} transitionSpeed={1000} className="stat-card card">
               <div className="stat-icon bg-red">
                  <AlertTriangle size={24} color="var(--color-danger)" />
               </div>
@@ -51,9 +76,11 @@ const Dashboard = () => {
                 <span className="stat-value">142</span>
                 <span className="stat-trend neutral">11% du total</span>
               </div>
-            </div>
+              </Tilt>
+            </motion.div>
 
-            <div className="stat-card card">
+            <motion.div variants={fadeUp}>
+              <Tilt tiltMaxAngleX={5} tiltMaxAngleY={5} glareEnable={true} glareMaxOpacity={0.05} scale={1.02} transitionSpeed={1000} className="stat-card card">
               <div className="stat-icon bg-green">
                  <TrendingUp size={24} color="var(--color-success)" />
               </div>
@@ -62,11 +89,12 @@ const Dashboard = () => {
                 <span className="stat-value">97.8%</span>
                 <span className="stat-trend positive">Stable</span>
               </div>
-            </div>
+              </Tilt>
+            </motion.div>
           </div>
 
           {/* History Table */}
-          <div className="history-section card">
+          <motion.div variants={fadeUp} className="history-section card">
             <div className="history-header">
               <h3>Dossiers en attente & Historique Récents</h3>
             </div>
@@ -109,9 +137,9 @@ const Dashboard = () => {
                 </tbody>
               </table>
             </div>
-          </div>
+          </motion.div>
 
-        </div>
+        </motion.div>
       </div>
     </div>
   );
