@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { UserPlus, User, Lock, AlertCircle, UserCircle, Stethoscope, Mail, Hash, Calendar, CreditCard } from 'lucide-react';
 import Header from '../../layouts/Header';
+import { motion, AnimatePresence } from 'framer-motion';
+import Tilt from 'react-parallax-tilt';
 import './LoginPage.css'; // On réutilise le style de la page de login
 
 const SignupPage = () => {
@@ -55,34 +57,55 @@ const SignupPage = () => {
       <Header />
       
       <main className="login-main page-container">
-        <div className="login-card card animate-fade-in" style={{ maxWidth: '550px' }}>
+        <Tilt tiltMaxAngleX={2} tiltMaxAngleY={2} glareEnable={true} glareMaxOpacity={0.05} scale={1.01} transitionSpeed={1000}>
+          <motion.div 
+            className="login-card card" 
+            style={{ maxWidth: '550px' }}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+          >
           
           <div className="role-tabs">
-            <button 
+            <motion.button 
               className={`role-tab ${role === 'medecin' ? 'active' : ''}`}
               onClick={() => { setRole('medecin'); setError(''); }}
               type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.95 }}
             >
               <Stethoscope size={18} />
               Je suis Médecin
-            </button>
-            <button 
+            </motion.button>
+            <motion.button 
               className={`role-tab ${role === 'patient' ? 'active' : ''}`}
               onClick={() => { setRole('patient'); setError(''); }}
               type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.95 }}
             >
               <UserCircle size={18} />
               Je suis Patient
-            </button>
+            </motion.button>
           </div>
 
-          <div className="login-header" style={{ paddingBottom: '1rem', marginBottom: '1rem' }}>
+          <AnimatePresence mode="wait">
+            <motion.div 
+              key={role}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.3 }}
+              className="login-header" 
+              style={{ paddingBottom: '1rem', marginBottom: '1rem' }}
+            >
             <div className="login-icon-wrapper">
               <UserPlus size={32} color="var(--color-primary)" />
             </div>
             <h2>Créer un compte {role === 'medecin' ? 'Professionnel' : 'Patient'}</h2>
             <p>Remplissez le formulaire ci-dessous pour vous inscrire</p>
-          </div>
+            </motion.div>
+          </AnimatePresence>
 
           {error && (
             <div className="login-error">
@@ -118,45 +141,57 @@ const SignupPage = () => {
               </div>
             </div>
 
-            {/* Champs spécifiques au Médecin */}
-            {role === 'medecin' && (
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <div className="input-group" style={{ flex: 1 }}>
-                  <label htmlFor="specialite">Spécialité</label>
-                  <div className="input-with-icon">
-                    <Stethoscope size={18} className="input-icon" />
-                    <input type="text" id="specialite" name="specialite" placeholder="Neurologue" value={formData.specialite} onChange={handleChange} required />
+            <AnimatePresence mode="wait">
+              {role === 'medecin' ? (
+                <motion.div 
+                  key="medecin-fields"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3 }}
+                  style={{ display: 'flex', gap: '1rem', overflow: 'hidden' }}
+                >
+                  <div className="input-group" style={{ flex: 1 }}>
+                    <label htmlFor="specialite">Spécialité</label>
+                    <div className="input-with-icon">
+                      <Stethoscope size={18} className="input-icon" />
+                      <input type="text" id="specialite" name="specialite" placeholder="Neurologue" value={formData.specialite} onChange={handleChange} required />
+                    </div>
                   </div>
-                </div>
-                <div className="input-group" style={{ flex: 1 }}>
-                  <label htmlFor="numeroOrdre">N° d'Ordre</label>
-                  <div className="input-with-icon">
-                    <Hash size={18} className="input-icon" />
-                    <input type="text" id="numeroOrdre" name="numeroOrdre" value={formData.numeroOrdre} onChange={handleChange} required />
+                  <div className="input-group" style={{ flex: 1 }}>
+                    <label htmlFor="numeroOrdre">N° d'Ordre</label>
+                    <div className="input-with-icon">
+                      <Hash size={18} className="input-icon" />
+                      <input type="text" id="numeroOrdre" name="numeroOrdre" value={formData.numeroOrdre} onChange={handleChange} required />
+                    </div>
                   </div>
-                </div>
-              </div>
-            )}
-
-            {/* Champs spécifiques au Patient */}
-            {role === 'patient' && (
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <div className="input-group" style={{ flex: 1 }}>
-                  <label htmlFor="numeroCIN">N° Carte Nationale (CIN)</label>
-                  <div className="input-with-icon">
-                    <CreditCard size={18} className="input-icon" />
-                    <input type="text" id="numeroCIN" name="numeroCIN" value={formData.numeroCIN} onChange={handleChange} required />
+                </motion.div>
+              ) : (
+                <motion.div 
+                  key="patient-fields"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3 }}
+                  style={{ display: 'flex', gap: '1rem', overflow: 'hidden' }}
+                >
+                  <div className="input-group" style={{ flex: 1 }}>
+                    <label htmlFor="numeroCIN">N° Carte Nationale (CIN)</label>
+                    <div className="input-with-icon">
+                      <CreditCard size={18} className="input-icon" />
+                      <input type="text" id="numeroCIN" name="numeroCIN" value={formData.numeroCIN} onChange={handleChange} required />
+                    </div>
                   </div>
-                </div>
-                <div className="input-group" style={{ flex: 1 }}>
-                  <label htmlFor="dateNaissance">Date de naissance</label>
-                  <div className="input-with-icon">
-                    <Calendar size={18} className="input-icon" />
-                    <input type="date" id="dateNaissance" name="dateNaissance" value={formData.dateNaissance} onChange={handleChange} required />
+                  <div className="input-group" style={{ flex: 1 }}>
+                    <label htmlFor="dateNaissance">Date de naissance</label>
+                    <div className="input-with-icon">
+                      <Calendar size={18} className="input-icon" />
+                      <input type="date" id="dateNaissance" name="dateNaissance" value={formData.dateNaissance} onChange={handleChange} required />
+                    </div>
                   </div>
-                </div>
-              </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div style={{ display: 'flex', gap: '1rem' }}>
               <div className="input-group" style={{ flex: 1 }}>
@@ -175,9 +210,15 @@ const SignupPage = () => {
               </div>
             </div>
 
-            <button type="submit" className="btn-primary login-btn" disabled={isLoading}>
+            <motion.button 
+              type="submit" 
+              className="btn-primary login-btn" 
+              disabled={isLoading}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.95 }}
+            >
               {isLoading ? 'Création en cours...' : 'Créer mon compte'}
-            </button>
+            </motion.button>
           </form>
           
           <div className="login-footer">
@@ -185,7 +226,8 @@ const SignupPage = () => {
               Vous avez déjà un compte ? <Link to="/login" className="forgot-password">Connectez-vous ici</Link>
             </p>
           </div>
-        </div>
+          </motion.div>
+        </Tilt>
       </main>
     </div>
   );

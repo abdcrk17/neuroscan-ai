@@ -79,7 +79,22 @@ const LandingPage = () => {
             
             <motion.div variants={fadeUp} className="hero-image">
               <Tilt tiltMaxAngleX={8} tiltMaxAngleY={8} glareEnable={true} glareMaxOpacity={0.2} glarePosition="all" scale={1.03} transitionSpeed={2000}>
-                <img src="/hero-dashboard.png" alt="Neuroscan AI Dashboard Interface" />
+                <div style={{ position: 'relative' }}>
+                  <img src="/minimal-brain.png" alt="Neuroscan AI Minimal Brain" style={{ mixBlendMode: 'multiply', width: '100%', display: 'block' }} />
+                  <div style={{ 
+                    position: 'absolute', 
+                    top: '30px', 
+                    left: '30px', 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    gap: '12px'
+                  }}>
+                    <Brain size={32} color="var(--color-primary)" />
+                    <span style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-primary)', letterSpacing: '-0.03em' }}>
+                      Neuroscan AI
+                    </span>
+                  </div>
+                </div>
               </Tilt>
             </motion.div>
           </motion.div>

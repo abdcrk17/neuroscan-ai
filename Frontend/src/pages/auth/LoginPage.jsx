@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Lock, User, AlertCircle, UserCircle, Stethoscope } from 'lucide-react';
 import Header from '../../layouts/Header';
+import { motion, AnimatePresence } from 'framer-motion';
+import Tilt from 'react-parallax-tilt';
 import './LoginPage.css';
 
 const LoginPage = () => {
@@ -45,28 +47,46 @@ const LoginPage = () => {
       <Header />
       
       <main className="login-main page-container">
-        <div className="login-card card animate-fade-in">
+        <Tilt tiltMaxAngleX={2} tiltMaxAngleY={2} glareEnable={true} glareMaxOpacity={0.05} scale={1.01} transitionSpeed={1000}>
+          <motion.div 
+            className="login-card card"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+          >
           
           <div className="role-tabs">
-            <button 
+            <motion.button 
               className={`role-tab ${role === 'medecin' ? 'active' : ''}`}
               onClick={() => { setRole('medecin'); setError(''); }}
               type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.95 }}
             >
               <Stethoscope size={18} />
               Je suis Médecin
-            </button>
-            <button 
+            </motion.button>
+            <motion.button 
               className={`role-tab ${role === 'patient' ? 'active' : ''}`}
               onClick={() => { setRole('patient'); setError(''); }}
               type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.95 }}
             >
               <UserCircle size={18} />
               Je suis Patient
-            </button>
+            </motion.button>
           </div>
 
-          <div className="login-header">
+          <AnimatePresence mode="wait">
+            <motion.div 
+              key={role}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.3 }}
+              className="login-header"
+            >
             <div className="login-icon-wrapper">
               {role === 'medecin' ? (
                 <Lock size={32} color="var(--color-primary)" />
@@ -76,7 +96,8 @@ const LoginPage = () => {
             </div>
             <h2>{role === 'medecin' ? 'Accès Professionnel' : 'Espace Patient'}</h2>
             <p>Connectez-vous pour accéder à Neuroscan AI</p>
-          </div>
+            </motion.div>
+          </AnimatePresence>
 
           {error && (
             <div className="login-error">
@@ -126,13 +147,15 @@ const LoginPage = () => {
               <a href="#" className="forgot-password">Mot de passe oublié ?</a>
             </div>
 
-            <button 
+            <motion.button 
               type="submit" 
               className="btn-primary login-btn"
               disabled={isLoading}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.95 }}
             >
               {isLoading ? 'Connexion en cours...' : 'Se connecter'}
-            </button>
+            </motion.button>
           </form>
           
           <div className="login-footer">
@@ -145,7 +168,8 @@ const LoginPage = () => {
               <p>Consultez vos résultats médicaux de manière sécurisée et confidentielle.</p>
             )}
           </div>
-        </div>
+          </motion.div>
+        </Tilt>
       </main>
     </div>
   );
