@@ -2,7 +2,9 @@
 .dashboard-layout {
   display: flex;
   min-height: 100vh;
-  background-color: var(--color-bg-main);
+  background: 
+    linear-gradient(rgba(248, 250, 252, 0.8), rgba(248, 250, 252, 0.98)),
+    url('/hero-bg.png') center/cover fixed;
 }
 
 .dashboard-main {

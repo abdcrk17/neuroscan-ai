@@ -3,7 +3,9 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-surface);
+  background: 
+    linear-gradient(rgba(248, 250, 252, 0.6), rgba(248, 250, 252, 0.95)),
+    url('/hero-bg.png') center/cover fixed;
 }
 
 .landing-main {
@@ -31,7 +33,6 @@
   text-align: center;
   position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 0%, var(--color-primary-faint) 0%, var(--color-surface) 70%);
 }
 
 .hero-content {
@@ -138,9 +139,11 @@
 /* === HOW IT WORKS SECTION === */
 .steps-section {
   padding: 6rem 2rem;
-  background-color: var(--color-bg-main);
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
+  background-color: rgba(248, 250, 252, 0.4);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border-top: 1px solid rgba(226, 232, 240, 0.6);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
 }
 
 .section-header {
@@ -212,7 +215,7 @@
 /* === TECH SECTION (Light Mode) === */
 .tech-section {
   padding: 6rem 2rem;
-  background-color: var(--color-surface);
+  background-color: transparent;
 }
 
 .features-grid {
@@ -254,8 +257,10 @@
 
 /* === FOOTER === */
 .landing-footer {
-  background-color: var(--color-bg-main);
-  border-top: 1px solid var(--color-border);
+  background-color: rgba(248, 250, 252, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(226, 232, 240, 0.6);
   padding: 4rem 2rem 2rem;
 }
 

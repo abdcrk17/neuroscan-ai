@@ -2,6 +2,9 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: 
+    linear-gradient(rgba(248, 250, 252, 0.7), rgba(248, 250, 252, 0.95)),
+    url('/hero-bg.png') center/cover fixed;
 }
 
 .upload-main {

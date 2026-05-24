@@ -3,8 +3,9 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-bg-main);
-  background-image: radial-gradient(circle at 50% -20%, var(--color-primary-faint) 0%, transparent 60%);
+  background: 
+    linear-gradient(rgba(248, 250, 252, 0.7), rgba(248, 250, 252, 0.95)),
+    url('/hero-bg.png') center/cover fixed;
 }
 
 .login-main {

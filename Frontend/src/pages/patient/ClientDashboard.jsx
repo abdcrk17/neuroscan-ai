@@ -2,6 +2,7 @@ import React from 'react';
 import ClientSidebar from '../../layouts/ClientSidebar';
 import Header from '../../layouts/Header';
 import { Search, Filter, ShieldCheck, Activity, Calendar } from 'lucide-react';
+import '../../styles/dashboard.css';
 import '../../styles/client-dashboard.css';
 
 const ClientDashboard = () => {

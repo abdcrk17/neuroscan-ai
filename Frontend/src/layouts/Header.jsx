@@ -1,13 +1,17 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Brain, Activity, LogOut } from 'lucide-react';
 import './Header.css';
 
 const Header = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   // On vérifie si l'utilisateur est connecté via le localStorage
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
   const userRole = localStorage.getItem('userRole');
+
+  // Si on est sur une page avec Sidebar, on masque le logo du Header pour éviter les doublons
+  const hasSidebar = ['/dashboard', '/dashboard-client', '/history', '/settings'].includes(location.pathname);
 
   const handleLogout = () => {
     localStorage.removeItem('isAuthenticated');
@@ -18,23 +22,29 @@ const Header = () => {
   return (
     <header className="main-header border-b">
       <div className="header-container">
-        <Link to="/" className="brand-link">
-          <div className="brand-logo">
-            <Brain className="lucide-icon" size={28} color="var(--color-primary)" />
-            <span className="brand-text">Neuroscan AI</span>
-          </div>
-        </Link>
+        {!hasSidebar ? (
+          <Link to="/" className="brand-link">
+            <div className="brand-logo">
+              <Brain className="lucide-icon" size={28} color="var(--color-primary)" />
+              <span className="brand-text">Neuroscan AI</span>
+            </div>
+          </Link>
+        ) : (
+          <div></div> /* Maintient l'alignement flex-end */
+        )}
         
         <nav className="header-nav">
           {isAuthenticated ? (
             <>
-              {userRole === 'medecin' && (
+              {!hasSidebar && userRole === 'medecin' && location.pathname !== '/upload' && (
                 <Link to="/upload" className="nav-link">Nouvelle Analyse</Link>
               )}
-              <Link to="/dashboard" className="nav-link">
-                <Activity size={18} />
-                Mon Espace
-              </Link>
+              {!hasSidebar && (
+                <Link to={userRole === 'patient' ? "/dashboard-client" : "/dashboard"} className="nav-link">
+                  <Activity size={18} />
+                  Mon Espace
+                </Link>
+              )}
               <button 
                 onClick={handleLogout} 
                 className="btn-secondary" 
