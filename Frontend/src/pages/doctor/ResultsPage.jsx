@@ -2,11 +2,23 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ShieldAlert, ShieldCheck, ChevronLeft, Download, Eye } from 'lucide-react';
 import Header from '../../layouts/Header';
+import { motion } from 'framer-motion';
 import './ResultsPage.css';
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
+};
 
 const ResultsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const userRole = localStorage.getItem('userRole') || 'medecin';
   
   // Mock data state
   const [result, setResult] = useState(null);
@@ -60,12 +72,12 @@ const ResultsPage = () => {
     <div className="layout-full">
       <Header />
       
-      <main className="results-main page-container animate-fade-in">
+      <main className="results-main page-container">
         
         <div className="results-header">
-          <button className="btn-back" onClick={() => navigate('/dashboard')}>
+          <button className="btn-back" onClick={() => navigate(userRole === 'patient' ? '/dashboard-client' : '/dashboard')}>
             <ChevronLeft size={20} />
-            Retour au Dashboard
+            Retour à l'Espace {userRole === 'patient' ? 'Patient' : 'Professionnel'}
           </button>
           
           <div className="results-actions">
@@ -76,10 +88,15 @@ const ResultsPage = () => {
           </div>
         </div>
 
-        <div className="results-content">
+        <motion.div 
+          className="results-content"
+          initial="hidden"
+          animate="visible"
+          variants={staggerContainer}
+        >
           
           {/* Colonne Gauche: Image IRM */}
-          <div className="mri-viewer card">
+          <motion.div variants={fadeUp} className="mri-viewer card">
             <div className="viewer-header">
               <h3>Image Source et Heatmap</h3>
               <div className="viewer-controls">
@@ -108,10 +125,10 @@ const ResultsPage = () => {
                 <span className="value">{result.date}</span>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Colonne Droite: Résultats de l'IA */}
-          <div className="ai-report-container">
+          <motion.div variants={fadeUp} className="ai-report-container">
             <div className={`status-banner card ${result.hasAnomaly ? 'danger' : 'success'}`}>
               <div className="status-icon">
                 {result.hasAnomaly ? <ShieldAlert size={36} /> : <ShieldCheck size={36} />}
@@ -151,18 +168,20 @@ const ResultsPage = () => {
               <h3>Notes de Synthèse (IA)</h3>
               <p className="ai-notes">{result.notes}</p>
               
-              <div className="doctor-validation">
-                <label htmlFor="doctor-notes">Conclusion du Praticien (Optionnel)</label>
-                <textarea id="doctor-notes" placeholder="Ajouter vos observations finales..."></textarea>
-                
-                <button className={`btn-large ${result.hasAnomaly ? 'btn-danger' : 'btn-success'}`} style={{width: '100%', marginTop: '1rem'}}>
-                  Valider le Rapport
-                </button>
-              </div>
+              {userRole === 'medecin' && (
+                <div className="doctor-validation">
+                  <label htmlFor="doctor-notes">Conclusion du Praticien (Optionnel)</label>
+                  <textarea id="doctor-notes" placeholder="Ajouter vos observations finales..."></textarea>
+                  
+                  <button className={`btn-large ${result.hasAnomaly ? 'btn-danger' : 'btn-success'}`} style={{width: '100%', marginTop: '1rem'}}>
+                    Valider le Rapport
+                  </button>
+                </div>
+              )}
             </div>
 
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </main>
     </div>
   );
