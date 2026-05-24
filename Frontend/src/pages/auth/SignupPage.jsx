@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { UserPlus, User, Lock, AlertCircle, UserCircle, Stethoscope, Mail, Hash, Calendar, CreditCard } from 'lucide-react';
-import Header from '../components/Header';
+import Header from '../../layouts/Header';
 import './LoginPage.css'; // On réutilise le style de la page de login
 
 const SignupPage = () => {

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { User, Lock, Bell, Shield } from 'lucide-react';
-import Sidebar from '../components/Sidebar';
-import ClientSidebar from '../components/ClientSidebar';
-import Header from '../components/Header';
-import './Dashboard.css';
+import Sidebar from '../../layouts/Sidebar';
+import ClientSidebar from '../../layouts/ClientSidebar';
+import Header from '../../layouts/Header';
+import '../../styles/dashboard.css';
 
 const SettingsPage = () => {
   const userRole = localStorage.getItem('userRole'); // 'medecin' ou 'patient'

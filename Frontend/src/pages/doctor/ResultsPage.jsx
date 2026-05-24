@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ShieldAlert, ShieldCheck, ChevronLeft, Download, Eye } from 'lucide-react';
-import Header from '../components/Header';
+import Header from '../../layouts/Header';
 import './ResultsPage.css';
 
 const ResultsPage = () => {

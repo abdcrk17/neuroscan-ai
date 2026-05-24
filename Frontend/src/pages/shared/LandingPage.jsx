@@ -4,7 +4,7 @@ import {
   BrainCircuit, ShieldCheck, Zap, ArrowRight, 
   UploadCloud, ActivitySquare, FileCheck, Brain, Lock
 } from 'lucide-react';
-import Header from '../components/Header';
+import Header from '../../layouts/Header';
 import './LandingPage.css';
 
 const LandingPage = () => {

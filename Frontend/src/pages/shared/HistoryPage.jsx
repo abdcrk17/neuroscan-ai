@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Filter, Calendar, FileText, ChevronRight } from 'lucide-react';
-import Sidebar from '../components/Sidebar';
-import ClientSidebar from '../components/ClientSidebar';
-import Header from '../components/Header';
-import './Dashboard.css'; // On réutilise le style du tableau de bord
+import Sidebar from '../../layouts/Sidebar';
+import ClientSidebar from '../../layouts/ClientSidebar';
+import Header from '../../layouts/Header';
+import '../../styles/dashboard.css'; // On réutilise le style du tableau de bord
 
 const mockHistory = [
   { id: 'IRM-2023-001', date: '12 Oct 2023', patient: 'Jean Dupont', status: 'Analysé', result: 'Bénin', confidence: '98%' },

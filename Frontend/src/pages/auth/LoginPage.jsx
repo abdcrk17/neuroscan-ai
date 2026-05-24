@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Lock, User, AlertCircle, UserCircle, Stethoscope } from 'lucide-react';
-import Header from '../components/Header';
+import Header from '../../layouts/Header';
 import './LoginPage.css';
 
 const LoginPage = () => {

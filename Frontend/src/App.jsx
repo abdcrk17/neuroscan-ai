@@ -2,16 +2,16 @@ import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 // Import Pages
-import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/LoginPage';
-import UploadPage from './pages/UploadPage';
-import ResultsPage from './pages/ResultsPage';
-import Dashboard from './pages/Dashboard';
-import ClientDashboard from './pages/ClientDashboard';
-import ProtectedRoute from './components/ProtectedRoute';
-import SignupPage from './pages/SignupPage';
-import HistoryPage from './pages/HistoryPage';
-import SettingsPage from './pages/SettingsPage';
+import LandingPage from './pages/shared/LandingPage';
+import LoginPage from './pages/auth/LoginPage';
+import UploadPage from './pages/doctor/UploadPage';
+import ResultsPage from './pages/doctor/ResultsPage';
+import Dashboard from './pages/doctor/Dashboard';
+import ClientDashboard from './pages/patient/ClientDashboard';
+import ProtectedRoute from './layouts/ProtectedRoute';
+import SignupPage from './pages/auth/SignupPage';
+import HistoryPage from './pages/shared/HistoryPage';
+import SettingsPage from './pages/shared/SettingsPage';
 
 function App() {
   return (

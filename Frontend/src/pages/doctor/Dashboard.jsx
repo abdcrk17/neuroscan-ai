@@ -1,8 +1,8 @@
 import React from 'react';
-import Sidebar from '../components/Sidebar';
-import Header from '../components/Header';
+import Sidebar from '../../layouts/Sidebar';
+import Header from '../../layouts/Header';
 import { Search, Filter, TrendingUp, AlertTriangle, Users } from 'lucide-react';
-import './Dashboard.css';
+import '../../styles/dashboard.css';
 
 const Dashboard = () => {
   // Mock Data

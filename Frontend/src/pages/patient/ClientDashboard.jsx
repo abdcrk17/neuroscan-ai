@@ -1,8 +1,8 @@
 import React from 'react';
-import ClientSidebar from '../components/ClientSidebar';
-import Header from '../components/Header';
+import ClientSidebar from '../../layouts/ClientSidebar';
+import Header from '../../layouts/Header';
 import { Search, Filter, ShieldCheck, Activity, Calendar } from 'lucide-react';
-import './ClientDashboard.css';
+import '../../styles/client-dashboard.css';
 
 const ClientDashboard = () => {
   // Mock Data pour le patient
