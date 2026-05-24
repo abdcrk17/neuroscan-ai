@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Lock, User, AlertCircle, UserCircle, Stethoscope } from 'lucide-react';
 import Header from '../../layouts/Header';
 import { motion, AnimatePresence } from 'framer-motion';
-import Tilt from 'react-parallax-tilt';
 import './LoginPage.css';
 
 const LoginPage = () => {
@@ -47,13 +46,12 @@ const LoginPage = () => {
       <Header />
       
       <main className="login-main page-container">
-        <Tilt tiltMaxAngleX={2} tiltMaxAngleY={2} glareEnable={true} glareMaxOpacity={0.05} scale={1.01} transitionSpeed={1000}>
-          <motion.div 
-            className="login-card card"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-          >
+        <motion.div 
+          className="login-card card"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+        >
           
           <div className="role-tabs">
             <motion.button 
@@ -169,7 +167,6 @@ const LoginPage = () => {
             )}
           </div>
           </motion.div>
-        </Tilt>
       </main>
     </div>
   );

@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { UserPlus, User, Lock, AlertCircle, UserCircle, Stethoscope, Mail, Hash, Calendar, CreditCard } from 'lucide-react';
 import Header from '../../layouts/Header';
 import { motion, AnimatePresence } from 'framer-motion';
-import Tilt from 'react-parallax-tilt';
 import './LoginPage.css'; // On réutilise le style de la page de login
 
 const SignupPage = () => {
@@ -57,14 +56,13 @@ const SignupPage = () => {
       <Header />
       
       <main className="login-main page-container">
-        <Tilt tiltMaxAngleX={2} tiltMaxAngleY={2} glareEnable={true} glareMaxOpacity={0.05} scale={1.01} transitionSpeed={1000}>
-          <motion.div 
-            className="login-card card" 
-            style={{ maxWidth: '550px' }}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-          >
+        <motion.div 
+          className="login-card card" 
+          style={{ maxWidth: '550px' }}
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+        >
           
           <div className="role-tabs">
             <motion.button 
@@ -227,7 +225,6 @@ const SignupPage = () => {
             </p>
           </div>
           </motion.div>
-        </Tilt>
       </main>
     </div>
   );
