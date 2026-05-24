@@ -64,7 +64,7 @@ const ClientDashboard = () => {
           </motion.div>
 
           <motion.div variants={fadeUp} className="history-section card" style={{ marginTop: '2rem' }}>
-            <div className="history-header">
+            <div className="card-header">
               <h3>Vos Dossiers Médicaux</h3>
             </div>
             

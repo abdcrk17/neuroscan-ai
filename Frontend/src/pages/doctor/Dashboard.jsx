@@ -95,7 +95,7 @@ const Dashboard = () => {
 
           {/* History Table */}
           <motion.div variants={fadeUp} className="history-section card">
-            <div className="history-header">
+            <div className="card-header">
               <h3>Dossiers en attente & Historique Récents</h3>
             </div>
             

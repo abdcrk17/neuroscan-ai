@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import Header from '../../layouts/Header';
 import CursorGlow from '../../components/CursorGlow';
+import ScrollToTop from '../../components/ScrollToTop';
 import { motion } from 'framer-motion';
 import Tilt from 'react-parallax-tilt';
 import './LandingPage.css';
@@ -33,6 +34,7 @@ const LandingPage = () => {
   return (
     <div className="landing-layout">
       <CursorGlow />
+      <ScrollToTop />
       <Header />
       
       <main className="landing-main">
@@ -100,65 +102,66 @@ const LandingPage = () => {
           </motion.div>
         </section>
 
-        {/* HOW IT WORKS SECTION */}
-        <section className="steps-section">
-          <motion.div 
-            className="section-header"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={fadeUp}
-          >
-            <h2 className="section-title">Un flux de travail sans friction</h2>
-            <p className="section-subtitle">Conçu pour s'intégrer naturellement dans votre pratique médicale quotidienne.</p>
-          </motion.div>
+        {/* HOW IT WORKS SECTION (Sticky Scroll) */}
+        <section className="steps-section sticky-container">
+          <div className="sticky-content">
+            <motion.div 
+              className="section-header sticky-header"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: false, margin: "-100px" }}
+              variants={fadeUp}
+            >
+              <h2 className="section-title">Un flux de travail <br/>sans friction</h2>
+              <p className="section-subtitle">Conçu pour s'intégrer naturellement dans votre pratique médicale quotidienne.</p>
+            </motion.div>
+          </div>
           
-          <motion.div 
-            className="steps-grid"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={staggerContainer}
-          >
-            <motion.div variants={fadeUp} style={{ height: '100%' }}>
-              <Tilt tiltMaxAngleX={5} tiltMaxAngleY={5} glareEnable={true} glareMaxOpacity={0.1} scale={1.02} transitionSpeed={1500} className="step-card" style={{ height: '100%' }}>
+          <div className="scrollable-content">
+            <motion.div 
+              className="steps-list"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: false, margin: "-100px" }}
+              variants={staggerContainer}
+            >
+              <motion.div variants={fadeUp} className="step-card-modern">
+                <div className="step-number">01</div>
                 <div className="step-icon-wrapper">
-                  <UploadCloud size={28} />
+                  <UploadCloud size={32} />
                 </div>
-                <h3>1. Importation Sécurisée</h3>
+                <h3>Importation Sécurisée</h3>
                 <p>Téléversez instantanément vos fichiers DICOM ou images IRM standards sur nos serveurs. L'anonymisation est traitée automatiquement.</p>
-              </Tilt>
-            </motion.div>
-            
-            <motion.div variants={fadeUp} style={{ height: '100%' }}>
-              <Tilt tiltMaxAngleX={5} tiltMaxAngleY={5} glareEnable={true} glareMaxOpacity={0.1} scale={1.02} transitionSpeed={1500} className="step-card" style={{ height: '100%' }}>
+              </motion.div>
+              
+              <motion.div variants={fadeUp} className="step-card-modern">
+                <div className="step-number">02</div>
                 <div className="step-icon-wrapper">
-                  <BrainCircuit size={28} />
+                  <BrainCircuit size={32} />
                 </div>
-                <h3>2. Analyse Neurale</h3>
+                <h3>Analyse Neurale</h3>
                 <p>Notre modèle d'Intelligence Artificielle segmente et met en évidence les anomalies structurelles en moins de 3 secondes par coupe.</p>
-              </Tilt>
-            </motion.div>
-            
-            <motion.div variants={fadeUp} style={{ height: '100%' }}>
-              <Tilt tiltMaxAngleX={5} tiltMaxAngleY={5} glareEnable={true} glareMaxOpacity={0.1} scale={1.02} transitionSpeed={1500} className="step-card" style={{ height: '100%' }}>
+              </motion.div>
+              
+              <motion.div variants={fadeUp} className="step-card-modern">
+                <div className="step-number">03</div>
                 <div className="step-icon-wrapper">
-                  <FileCheck size={28} />
+                  <FileCheck size={32} />
                 </div>
-                <h3>3. Rapport Clinique</h3>
+                <h3>Rapport Clinique</h3>
                 <p>Examinez la Heatmap générée et validez le pré-diagnostic. Générez ensuite un rapport PDF complet prêt à être intégré au DPI.</p>
-              </Tilt>
+              </motion.div>
             </motion.div>
-          </motion.div>
+          </div>
         </section>
 
-        {/* TECH SECTION */}
-        <section className="tech-section">
+        {/* TECH SECTION (Bento Box) */}
+        <section className="tech-section bento-section">
           <motion.div 
             className="section-header"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
+            viewport={{ once: false, margin: "-100px" }}
             variants={fadeUp}
           >
             <h2 className="section-title">Technologie & Fiabilité</h2>
@@ -166,33 +169,41 @@ const LandingPage = () => {
           </motion.div>
           
           <motion.div 
-            className="features-grid"
+            className="bento-grid"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
+            viewport={{ once: false, margin: "-100px" }}
             variants={staggerContainer}
           >
-            <motion.div variants={fadeUp}>
-              <Tilt tiltMaxAngleX={3} tiltMaxAngleY={3} glareEnable={true} glareMaxOpacity={0.05} scale={1.01} transitionSpeed={1500} className="feature-card">
-                <ActivitySquare size={32} className="feature-icon" />
-                <h3>Précision Millimétrique</h3>
-                <p>Architectures Deep Learning (U-Net modifiés) entraînées spécifiquement sur la détection précoce de gliomes et méningiomes.</p>
+            <motion.div variants={fadeUp} className="bento-large">
+              <Tilt tiltMaxAngleX={2} tiltMaxAngleY={2} glareEnable={true} glareMaxOpacity={0.05} scale={1.01} transitionSpeed={1000} className="bento-card">
+                <div className="bento-content">
+                  <ActivitySquare size={48} className="feature-icon" />
+                  <div>
+                    <h3>Précision Millimétrique</h3>
+                    <p>Architectures Deep Learning (U-Net modifiés) entraînées spécifiquement sur la détection précoce de gliomes et méningiomes. Analyse structurelle à haute résolution pour soutenir votre expertise diagnostique avec une fiabilité maximale.</p>
+                  </div>
+                </div>
               </Tilt>
             </motion.div>
 
-            <motion.div variants={fadeUp}>
-              <Tilt tiltMaxAngleX={3} tiltMaxAngleY={3} glareEnable={true} glareMaxOpacity={0.05} scale={1.01} transitionSpeed={1500} className="feature-card">
-                <Zap size={32} className="feature-icon" />
-                <h3>Inférence Temps Réel</h3>
-                <p>Infrastructure cloud optimisée permettant d'analyser des volumes d'IRM lourds sans surcharger vos équipements locaux.</p>
+            <motion.div variants={fadeUp} className="bento-small">
+              <Tilt tiltMaxAngleX={4} tiltMaxAngleY={4} glareEnable={true} glareMaxOpacity={0.05} scale={1.02} transitionSpeed={1000} className="bento-card">
+                <div className="bento-content">
+                  <Zap size={36} className="feature-icon" />
+                  <h3>Inférence Temps Réel</h3>
+                  <p>Infrastructure cloud optimisée permettant d'analyser des volumes d'IRM lourds sans surcharger vos équipements locaux.</p>
+                </div>
               </Tilt>
             </motion.div>
 
-            <motion.div variants={fadeUp}>
-              <Tilt tiltMaxAngleX={3} tiltMaxAngleY={3} glareEnable={true} glareMaxOpacity={0.05} scale={1.01} transitionSpeed={1500} className="feature-card">
-                <Lock size={32} className="feature-icon" />
-                <h3>Sécurité & Confidentialité</h3>
-                <p>Architecture Stateless : vos données sont analysées en mémoire vive et jamais conservées, garantissant une stricte conformité.</p>
+            <motion.div variants={fadeUp} className="bento-small">
+              <Tilt tiltMaxAngleX={4} tiltMaxAngleY={4} glareEnable={true} glareMaxOpacity={0.05} scale={1.02} transitionSpeed={1000} className="bento-card">
+                <div className="bento-content">
+                  <Lock size={36} className="feature-icon" />
+                  <h3>Sécurité Stateless</h3>
+                  <p>Vos données sont analysées en mémoire vive et jamais conservées, garantissant une stricte conformité RGPD/HIPAA.</p>
+                </div>
               </Tilt>
             </motion.div>
           </motion.div>
