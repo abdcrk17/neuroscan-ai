@@ -1,15 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { LayoutDashboard, Users, Clock, Settings, Brain } from 'lucide-react';
+import { LayoutDashboard, Users, Clock, Settings, Brain, ChevronLeft, Menu } from 'lucide-react';
 import './Sidebar.css';
 
 const Sidebar = () => {
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
   return (
-    <aside className="sidebar">
-      <Link to="/" className="sidebar-brand" style={{ textDecoration: 'none', color: 'inherit', display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '1.5rem', borderBottom: '1px solid var(--color-border)' }}>
-        <Brain className="lucide-icon" size={24} color="var(--color-primary)" />
-        <span style={{ fontWeight: 600, fontSize: '1.25rem', color: 'var(--color-primary)' }}>Neuroscan AI</span>
-      </Link>
+    <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
+      <div className="sidebar-header">
+        <Link to="/" className="sidebar-brand" style={{ textDecoration: 'none', color: 'inherit', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <Brain className="lucide-icon" size={24} color="var(--color-primary)" />
+          {!isCollapsed && <span className="brand-text" style={{ fontWeight: 600, fontSize: '1.25rem', color: 'var(--color-primary)' }}>Neuroscan AI</span>}
+        </Link>
+        <button 
+          className="toggle-btn" 
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          aria-label="Toggle Sidebar"
+        >
+          {isCollapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
+        </button>
+      </div>
       
       <nav className="sidebar-nav">
         <NavLink 
@@ -51,10 +62,12 @@ const Sidebar = () => {
       <div className="sidebar-footer">
         <div className="user-info">
           <div className="user-avatar">Dr.</div>
-          <div className="user-details">
-            <span className="user-name">Dr. Dupont</span>
-            <span className="user-role">Neurologue</span>
-          </div>
+          {!isCollapsed && (
+            <div className="user-details">
+              <span className="user-name">Dr. Dupont</span>
+              <span className="user-role">Neurologue</span>
+            </div>
+          )}
         </div>
       </div>
     </aside>
