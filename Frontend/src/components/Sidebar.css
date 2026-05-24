@@ -1,23 +1,22 @@
+/* Clean Sidebar */
 .sidebar {
-  width: 250px;
-  background-color: var(--color-surface);
+  width: 260px;
+  height: 100vh;
+  background-color: var(--color-bg-main);
   border-right: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
-  height: 100vh;
   position: sticky;
   top: 0;
 }
 
 .sidebar-brand {
-  padding: 1.5rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-weight: 700;
-  font-size: 1.25rem;
-  color: var(--color-primary);
+  padding: 1.5rem;
   border-bottom: 1px solid var(--color-border);
+  text-decoration: none;
 }
 
 .sidebar-nav {
@@ -35,19 +34,20 @@
   padding: 0.75rem 1rem;
   color: var(--color-text-muted);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 0.95rem;
   border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  transition: all 0.2s ease;
 }
 
 .sidebar-link:hover {
-  background-color: var(--color-secondary-light);
-  color: var(--color-primary);
+  background-color: var(--color-border);
+  color: var(--color-secondary);
 }
 
 .sidebar-link.active {
-  background-color: var(--color-primary-light);
-  color: white;
+  background-color: var(--color-primary-faint);
+  color: var(--color-primary);
 }
 
 .sidebar-divider {
@@ -59,24 +59,26 @@
 .sidebar-footer {
   padding: 1.5rem;
   border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
 }
 
 .user-info {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .user-avatar {
   width: 40px;
   height: 40px;
-  background-color: var(--color-secondary-light);
+  background-color: var(--color-primary-faint);
   color: var(--color-primary);
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 0.9rem;
 }
 
 .user-details {
@@ -85,12 +87,12 @@
 }
 
 .user-name {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-text-main);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-secondary);
 }
 
 .user-role {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--color-text-muted);
 }

@@ -1,8 +1,10 @@
+/* Professional Login / Signup Styles */
 .login-layout {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background-color: var(--color-bg-main);
+  background-image: radial-gradient(circle at 50% -20%, var(--color-primary-faint) 0%, transparent 60%);
 }
 
 .login-main {
@@ -10,22 +12,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1rem;
+  padding: 4rem 1rem;
 }
 
 .login-card {
   width: 100%;
-  max-width: 480px;
-  padding: 0; /* Changed to handle tabs at the very top */
+  max-width: 440px;
+  padding: 3rem 2.5rem;
   background-color: var(--color-surface);
-  overflow: hidden;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  border: 1px solid rgba(226, 232, 240, 0.8);
 }
 
 .role-tabs {
   display: flex;
-  width: 100%;
-  border-bottom: 1px solid var(--color-border);
   background-color: var(--color-bg-main);
+  padding: 0.35rem;
+  border-radius: var(--radius-full);
+  margin-bottom: 2.5rem;
 }
 
 .role-tab {
@@ -34,47 +39,38 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 1rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-full);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: var(--color-text-muted);
-  border: none;
-  background: transparent;
-  cursor: pointer;
   transition: all var(--transition-fast);
-}
-
-.role-tab:hover {
-  background-color: var(--color-secondary-light);
-  color: var(--color-primary);
 }
 
 .role-tab.active {
   background-color: var(--color-surface);
   color: var(--color-primary);
-  border-bottom: 2px solid var(--color-primary);
+  box-shadow: var(--shadow-sm);
 }
 
 .login-header {
   text-align: center;
-  padding: 2.5rem 2.5rem 0 2.5rem;
   margin-bottom: 2rem;
 }
 
 .login-icon-wrapper {
-  width: 64px;
-  height: 64px;
-  background-color: var(--color-secondary-light);
-  border-radius: var(--radius-full);
+  width: 56px;
+  height: 56px;
+  background-color: var(--color-primary-faint);
+  border-radius: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 1.5rem;
+  margin: 0 auto 1.5rem auto;
 }
 
 .login-header h2 {
   font-size: 1.5rem;
-  color: var(--color-text-main);
   margin-bottom: 0.5rem;
 }
 
@@ -84,84 +80,55 @@
 }
 
 .login-error {
+  background-color: var(--color-danger-light);
+  color: #b91c1c;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: var(--color-danger-light);
-  color: var(--color-danger);
-  padding: 1rem;
-  border-radius: var(--radius-md);
-  margin: 0 2.5rem 1.5rem 2.5rem;
   font-size: 0.9rem;
   font-weight: 500;
+  margin-bottom: 1.5rem;
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding: 0 2.5rem;
-}
-
-.input-with-icon {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.input-icon {
-  position: absolute;
-  left: 1rem;
-  color: var(--color-text-muted);
-}
-
-.login-form .input-with-icon input {
-  width: 100%;
-  padding-left: 2.75rem;
 }
 
 .login-options {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.875rem;
-  margin-top: 0.5rem;
+  margin-bottom: 2rem;
+  font-size: 0.9rem;
 }
 
 .remember-me {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--color-text-main);
-  cursor: pointer;
+  color: var(--color-text-muted);
+  font-weight: 500;
 }
 
 .forgot-password {
   color: var(--color-primary);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .login-btn {
   width: 100%;
-  margin-top: 1rem;
-  padding: 0.875rem;
-}
-
-.login-btn:disabled {
-  background-color: var(--color-text-muted);
-  cursor: not-allowed;
+  padding: 0.85rem;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .login-footer {
-  margin-top: 2rem;
   text-align: center;
-  padding: 1.5rem 2.5rem;
-  border-top: 1px solid var(--color-border);
-  background-color: var(--color-bg-main);
-}
-
-.login-footer p {
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   color: var(--color-text-muted);
-  line-height: 1.5;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
 }

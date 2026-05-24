@@ -18,27 +18,15 @@ const Dashboard = () => {
       <Sidebar />
       
       <div className="dashboard-main">
-        {/* Un Header simplifié pour l'espace applicatif */}
-        <header className="dashboard-header">
-          <div className="search-bar">
-            <Search size={18} color="var(--color-text-muted)" />
-            <input type="text" placeholder="Rechercher un dossier patient, ID..." />
-          </div>
-          <div className="header-actions">
-            <button className="btn-secondary">
-              <Filter size={18} /> Filtres
-            </button>
-            <button className="btn-primary">
-              Nouvelle Analyse
-            </button>
-          </div>
-        </header>
+        <Header />
 
-        <div className="dashboard-content animate-fade-in">
+        <div className="page-container animate-fade-in">
           
-          <div className="dashboard-title">
-            <h2>Vue d'ensemble</h2>
-            <p>Résumé des activités d'inférence IA du service</p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div>
+              <h1 style={{ fontSize: '1.8rem', color: 'var(--color-secondary)', marginBottom: '0.5rem' }}>Vue d'ensemble</h1>
+              <p style={{ color: 'var(--color-text-muted)' }}>Résumé des activités d'inférence IA du service</p>
+            </div>
           </div>
 
           {/* Stats Cards */}

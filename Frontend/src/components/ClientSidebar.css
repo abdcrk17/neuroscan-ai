@@ -1,10 +1,11 @@
+/* Clean Client Sidebar */
 .client-sidebar {
-  width: 250px;
-  background-color: var(--color-surface);
+  width: 260px;
+  height: 100vh;
+  background-color: var(--color-bg-main);
   border-right: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
-  height: 100vh;
   position: sticky;
   top: 0;
 }
@@ -13,10 +14,11 @@
   width: 40px;
   height: 40px;
   background-color: var(--color-success-light);
-  color: var(--color-success);
+  color: #047857;
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 0.9rem;
 }

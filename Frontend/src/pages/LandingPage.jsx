@@ -19,39 +19,42 @@ const LandingPage = () => {
       <main className="landing-main">
         {/* HERO SECTION */}
         <section className="hero-section">
-          <div className="hero-background">
-            <div className="glow-blob blue"></div>
-            <div className="glow-blob cyan"></div>
-          </div>
-          
           <div className="hero-content">
-            <div className="hero-badge animate-slide-up">
-              <Zap size={16} /> Solution Clinique Next-Gen
+            <div className="hero-text">
+              <div className="hero-badge animate-slide-up">
+                <ShieldCheck size={16} /> Conformité Médicale Certifiée
+              </div>
+              
+              <h1 className="hero-title animate-slide-up delay-1">
+                La clarté diagnostique, <br/>
+                propulsée par <span className="text-gradient">Neuroscan AI</span>
+              </h1>
+              
+              <p className="hero-subtitle animate-slide-up delay-2">
+                Une solution de vision par ordinateur conçue pour les radiologues. 
+                Réduisez le temps d'analyse de vos IRM avec une précision algorithmique de pointe, 
+                le tout dans un environnement cloud hautement sécurisé.
+              </p>
+              
+              <div className="hero-actions animate-slide-up delay-3">
+                {!isAuthenticated ? (
+                  <button onClick={() => navigate('/login')} className="btn-primary btn-large">
+                    Accéder à la plateforme <ArrowRight size={18} />
+                  </button>
+                ) : userRole === 'patient' ? (
+                  <button onClick={() => navigate('/dashboard-client')} className="btn-primary btn-large">
+                    Consulter mon dossier <ArrowRight size={18} />
+                  </button>
+                ) : (
+                  <button onClick={() => navigate('/upload')} className="btn-primary btn-large">
+                    Nouvelle Analyse IRM <ArrowRight size={18} />
+                  </button>
+                )}
+              </div>
             </div>
             
-            <h1 className="hero-title animate-slide-up delay-1">
-              Assistez votre diagnostic avec la puissance de <br/>
-              <span className="text-gradient">l'Intelligence Artificielle</span>
-            </h1>
-            
-            <p className="hero-subtitle animate-slide-up delay-2">
-              Neuroscan AI offre aux professionnels de santé une détection ultra-rapide et précise des anomalies cérébrales, permettant un triage optimisé et un gain de temps précieux.
-            </p>
-            
-            <div className="hero-actions animate-slide-up delay-3">
-              {!isAuthenticated ? (
-                <button onClick={() => navigate('/login')} className="btn-primary btn-large">
-                  Accéder à la plateforme <ArrowRight size={18} />
-                </button>
-              ) : userRole === 'patient' ? (
-                <button onClick={() => navigate('/dashboard-client')} className="btn-primary btn-large">
-                  Consulter mon dossier <ArrowRight size={18} />
-                </button>
-              ) : (
-                <button onClick={() => navigate('/upload')} className="btn-primary btn-large">
-                  Nouvelle Analyse IRM <ArrowRight size={18} />
-                </button>
-              )}
+            <div className="hero-image animate-slide-up delay-3">
+              <img src="/hero-dashboard.png" alt="Neuroscan AI Dashboard Interface" />
             </div>
           </div>
         </section>
@@ -59,69 +62,66 @@ const LandingPage = () => {
         {/* HOW IT WORKS SECTION */}
         <section className="steps-section">
           <div className="section-header animate-slide-up">
-            <h2 className="section-title">Un processus clinique optimisé</h2>
-            <p className="section-subtitle">Conçu pour s'intégrer parfaitement dans votre flux de travail radiologique, sans complexité technique.</p>
+            <h2 className="section-title">Un flux de travail sans friction</h2>
+            <p className="section-subtitle">Conçu pour s'intégrer naturellement dans votre pratique médicale quotidienne.</p>
           </div>
           
           <div className="steps-grid">
             <div className="step-card animate-slide-up delay-1">
-              <div className="step-number">1</div>
-              <UploadCloud size={40} className="step-icon" />
-              <h3>Importation Sécurisée</h3>
-              <p>Téléversez les fichiers DICOM ou images IRM standards sur nos serveurs certifiés données de santé. Le processus est crypté de bout en bout.</p>
+              <div className="step-icon-wrapper">
+                <UploadCloud size={28} />
+              </div>
+              <h3>1. Importation Sécurisée</h3>
+              <p>Téléversez instantanément vos fichiers DICOM ou images IRM standards sur nos serveurs. L'anonymisation est traitée automatiquement.</p>
             </div>
             
             <div className="step-card animate-slide-up delay-2">
-              <div className="step-number">2</div>
-              <ActivitySquare size={40} className="step-icon" />
-              <h3>Inférence Neuronale</h3>
-              <p>Notre modèle d'Intelligence Artificielle exclusif scanne chaque coupe de l'IRM à la recherche de tissus suspects en quelques secondes.</p>
+              <div className="step-icon-wrapper">
+                <BrainCircuit size={28} />
+              </div>
+              <h3>2. Analyse Neurale</h3>
+              <p>Notre modèle d'Intelligence Artificielle segmente et met en évidence les anomalies structurelles en moins de 3 secondes par coupe.</p>
             </div>
             
             <div className="step-card animate-slide-up delay-3">
-              <div className="step-number">3</div>
-              <FileCheck size={40} className="step-icon" />
-              <h3>Rapport & Validation</h3>
-              <p>Consultez la "Heatmap" générée par l'IA soulignant les anomalies. Le médecin garde le contrôle absolu pour valider le rapport final.</p>
+              <div className="step-icon-wrapper">
+                <FileCheck size={28} />
+              </div>
+              <h3>3. Rapport Clinique</h3>
+              <p>Examinez la Heatmap générée et validez le pré-diagnostic. Générez ensuite un rapport PDF complet prêt à être intégré au DPI.</p>
             </div>
           </div>
         </section>
 
-        {/* DARK MODE SECTION - AI TECHNOLOGY */}
-        <section className="dark-section">
+        {/* TECH SECTION (LIGHT) */}
+        <section className="tech-section">
           <div className="section-header animate-slide-up">
-            <h2 className="section-title">La Technologie derrière Neuroscan</h2>
-            <p className="section-subtitle">Notre modèle de vision par ordinateur est entraîné sur des dizaines de milliers d'images cliniques annotées.</p>
+            <h2 className="section-title">Technologie & Fiabilité</h2>
+            <p className="section-subtitle">L'IA ne remplace pas le médecin, elle l'augmente.</p>
           </div>
           
           <div className="features-grid">
-            <div className="glass-card animate-slide-up delay-1">
-              <div className="glass-icon-wrapper">
-                <BrainCircuit size={28} />
-              </div>
-              <h3>Réseaux de Neurones Convolutifs (CNN)</h3>
+            <div className="feature-card animate-slide-up delay-1">
+              <ActivitySquare size={32} className="feature-icon" />
+              <h3>Précision Millimétrique</h3>
               <p>
-                Utilisation d'architectures Deep Learning de pointe (type ResNet/U-Net) pour une segmentation spatiale d'une précision millimétrique des gliomes et méningiomes.
+                Architectures Deep Learning (U-Net modifiés) entraînées spécifiquement sur la détection précoce de gliomes et méningiomes.
               </p>
             </div>
 
-            <div className="glass-card animate-slide-up delay-2">
-              <div className="glass-icon-wrapper">
-                <ShieldCheck size={28} />
-              </div>
-              <h3>Haut Niveau de Confiance</h3>
+            <div className="feature-card animate-slide-up delay-2">
+              <Zap size={32} className="feature-icon" />
+              <h3>Inférence Temps Réel</h3>
               <p>
-                L'algorithme ne se contente pas de trouver des tumeurs, il fournit un pourcentage de confiance pour chaque prédiction, permettant au médecin de prioriser son attention.
+                Infrastructure cloud optimisée permettant d'analyser des volumes d'IRM lourds sans surcharger vos équipements locaux.
               </p>
             </div>
 
-            <div className="glass-card animate-slide-up delay-3">
-              <div className="glass-icon-wrapper">
-                <Lock size={28} />
-              </div>
-              <h3>Conformité Médicale stricte</h3>
+            <div className="feature-card animate-slide-up delay-3">
+              <Lock size={32} className="feature-icon" />
+              <h3>Sécurité & Confidentialité</h3>
               <p>
-                Zéro conservation des données non anonymisées. L'IA fonctionne comme un simple relais de calcul ("Stateless"), garantissant la conformité HIPAA et RGPD.
+                Architecture Stateless : vos données sont analysées en mémoire vive et jamais conservées, garantissant une stricte conformité.
               </p>
             </div>
           </div>
@@ -136,32 +136,32 @@ const LandingPage = () => {
               <Brain size={24} color="var(--color-primary)" />
               <span className="brand-text">Neuroscan AI</span>
             </div>
-            <p>Intelligence artificielle pour la radiologie moderne. Un outil d'aide à la décision conçu par des experts.</p>
+            <p>Le standard moderne de l'imagerie médicale assistée par intelligence artificielle.</p>
           </div>
           
           <div className="footer-links">
-            <h4>Plateforme</h4>
+            <h4>Produit</h4>
             <ul>
-              <li><a href="#">Comment ça marche</a></li>
-              <li><a href="#">Technologies</a></li>
-              <li><a href="#">Espace Médecin</a></li>
-              <li><a href="#">Espace Patient</a></li>
+              <li><a href="#">Solutions Cliniques</a></li>
+              <li><a href="#">Recherche & IA</a></li>
+              <li><a href="#">Espace Praticien</a></li>
+              <li><a href="#">Portail Patient</a></li>
             </ul>
           </div>
           
           <div className="footer-links">
-            <h4>Légal & Sécurité</h4>
+            <h4>Sécurité & Légal</h4>
             <ul>
-              <li><a href="#">Politique de confidentialité</a></li>
-              <li><a href="#">Conditions d'utilisation</a></li>
-              <li><a href="#">Conformité RGPD</a></li>
-              <li><a href="#">Mentions légales</a></li>
+              <li><a href="#">Conformité RGPD / HIPAA</a></li>
+              <li><a href="#">Politique de Confidentialité</a></li>
+              <li><a href="#">Conditions Générales</a></li>
+              <li><a href="#">Contact Support</a></li>
             </ul>
           </div>
         </div>
         
         <div className="footer-bottom">
-          <p>&copy; {new Date().getFullYear()} Neuroscan AI. Tous droits réservés. Ce logiciel est un outil d'assistance et ne remplace pas l'avis d'un professionnel de santé qualifié.</p>
+          <p>&copy; {new Date().getFullYear()} Neuroscan AI. Dispositif d'aide au diagnostic réglementé. Ne se substitue pas à l'expertise médicale.</p>
         </div>
       </footer>
     </div>

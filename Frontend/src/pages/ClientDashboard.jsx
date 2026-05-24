@@ -1,5 +1,6 @@
 import React from 'react';
 import ClientSidebar from '../components/ClientSidebar';
+import Header from '../components/Header';
 import { Search, Filter, ShieldCheck, Activity, Calendar } from 'lucide-react';
 import './ClientDashboard.css';
 
@@ -16,22 +17,15 @@ const ClientDashboard = () => {
       <ClientSidebar />
       
       <div className="dashboard-main">
-        <header className="dashboard-header client-header">
-          <div className="header-info">
-            <h2>Espace Patient Sécurisé</h2>
-          </div>
-          <div className="header-actions">
-            <button className="btn-secondary">
-              <Calendar size={18} /> Prendre Rendez-vous
-            </button>
-          </div>
-        </header>
+        <Header />
 
-        <div className="dashboard-content animate-fade-in">
+        <div className="page-container animate-fade-in">
           
-          <div className="dashboard-title">
-            <h2>Bonjour, Jean !</h2>
-            <p>Voici l'historique de vos examens et analyses médicales.</p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div>
+              <h1 style={{ fontSize: '1.8rem', color: 'var(--color-secondary)', marginBottom: '0.5rem' }}>Bonjour, Jean !</h1>
+              <p style={{ color: 'var(--color-text-muted)' }}>Voici l'historique de vos examens et analyses médicales.</p>
+            </div>
           </div>
 
           <div className="patient-alert-card card">
