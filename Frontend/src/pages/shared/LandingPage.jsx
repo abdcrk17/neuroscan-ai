@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { 
   BrainCircuit, ShieldCheck, Zap, ArrowRight, 
   UploadCloud, ActivitySquare, FileCheck, Brain, Lock
@@ -222,22 +222,22 @@ const LandingPage = () => {
           </div>
           
           <div className="footer-links">
-            <h4>Produit</h4>
+            <h4>Accès Rapide</h4>
             <ul>
-              <li><a href="#">Solutions Cliniques</a></li>
-              <li><a href="#">Recherche & IA</a></li>
-              <li><a href="#">Espace Praticien</a></li>
-              <li><a href="#">Portail Patient</a></li>
+              <li><Link to="/login">Connexion</Link></li>
+              <li><Link to="/register">Créer un compte</Link></li>
+              <li><Link to="/dashboard">Espace Praticien</Link></li>
+              <li><Link to="/dashboard-client">Espace Patient</Link></li>
             </ul>
           </div>
           
           <div className="footer-links">
-            <h4>Sécurité & Légal</h4>
+            <h4>Navigation</h4>
             <ul>
-              <li><a href="#">Conformité RGPD / HIPAA</a></li>
-              <li><a href="#">Politique de Confidentialité</a></li>
-              <li><a href="#">Conditions Générales</a></li>
-              <li><a href="#">Contact Support</a></li>
+              <li><Link to="/upload">Nouvelle Analyse IRM</Link></li>
+              <li><Link to="/history">Historique & Dossiers</Link></li>
+              <li><Link to="/settings">Paramètres du Compte</Link></li>
+              <li><a href="mailto:support@neuroscan.ai">Contacter le Support</a></li>
             </ul>
           </div>
         </div>

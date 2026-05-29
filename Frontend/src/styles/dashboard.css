@@ -172,3 +172,200 @@
 .link-action:hover {
   text-decoration: underline;
 }
+
+/* === BENTO WIDGETS === */
+.dashboard-bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.bento-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.bento-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.bento-card-header h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Calendar Widget */
+.calendar-widget .day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.calendar-widget .day-row:last-child {
+  border-bottom: none;
+}
+.calendar-widget .date-box {
+  background-color: var(--color-primary-faint);
+  color: var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem;
+  text-align: center;
+  min-width: 50px;
+}
+.calendar-widget .date-box span {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.calendar-widget .date-box strong {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+/* Message Widget */
+.message-widget .msg-row {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.message-widget .msg-row:last-child {
+  border-bottom: none;
+}
+.message-widget .msg-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+.message-widget .msg-content h4 {
+  font-size: 0.9rem;
+  margin-bottom: 0.15rem;
+}
+.message-widget .msg-content p {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+/* Activity Chart (CSS Mock) */
+.chart-container {
+  height: 150px;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding-top: 1rem;
+}
+.chart-bar-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  height: 100%;
+}
+.chart-bar {
+  width: 100%;
+  background: linear-gradient(to top, var(--color-primary-faint), var(--color-primary));
+  border-radius: 4px 4px 0 0;
+  transition: height 1s ease-out;
+}
+.chart-label {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+/* Progress Tracker */
+.progress-tracker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  position: relative;
+}
+.progress-line {
+  position: absolute;
+  top: 15px;
+  left: 30px;
+  right: 30px;
+  height: 2px;
+  background-color: var(--color-border);
+  z-index: 0;
+}
+.progress-line-fill {
+  position: absolute;
+  top: 15px;
+  left: 30px;
+  height: 2px;
+  background-color: var(--color-primary);
+  z-index: 0;
+  transition: width 1s ease;
+}
+.progress-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  transition: all 0.3s;
+}
+.progress-step.active .step-circle {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: white;
+  box-shadow: 0 0 10px rgba(14, 165, 233, 0.3);
+}
+.progress-step.completed .step-circle {
+  border-color: var(--color-success);
+  background-color: var(--color-success);
+  color: white;
+}
+.step-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+.progress-step.active .step-label {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-bento {
+    display: flex;
+    flex-direction: column;
+  }
+}
