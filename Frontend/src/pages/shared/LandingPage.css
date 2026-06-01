@@ -10,6 +10,37 @@
 
 .landing-main {
   flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+/* Background Glowing Orbs */
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(100px);
+  z-index: 0;
+  opacity: 0.35;
+  animation: floatOrb 15s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.orb-1 {
+  width: 50vw; height: 50vw;
+  max-width: 600px; max-height: 600px;
+  background: var(--color-primary);
+  top: -10%; right: -10%;
+}
+.orb-2 {
+  width: 60vw; height: 60vw;
+  max-width: 700px; max-height: 700px;
+  background: #8b5cf6;
+  bottom: -20%; left: -10%;
+  animation-delay: -7s;
+}
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-5%, 10%) scale(1.2); }
 }
 
 /* Animations */
@@ -78,7 +109,17 @@
 }
 
 .text-gradient {
-  color: var(--color-primary);
+  background: linear-gradient(270deg, var(--color-primary), #3b82f6, #8b5cf6, var(--color-primary));
+  background-size: 300% 300%;
+  animation: gradientPan 6s ease infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes gradientPan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 .hero-subtitle {
@@ -202,8 +243,18 @@
 }
 
 .step-card-modern:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 30px 60px -20px rgba(0,0,0,0.1), inset 0 0 0 1px rgba(255,255,255,0.9);
+  transform: translateY(-10px) scale(1.02);
+  box-shadow: 0 40px 80px -20px rgba(14, 165, 233, 0.15), inset 0 0 0 1px rgba(255,255,255,0.9);
+}
+
+.step-card-modern:hover .step-icon-wrapper {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.step-icon-wrapper {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--color-primary);
+  margin-bottom: 1.5rem;
 }
 
 .step-number {
@@ -264,6 +315,21 @@
   position: relative;
   overflow: hidden;
   text-align: left;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+}
+
+.bento-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 30px 60px -15px rgba(14, 165, 233, 0.12), inset 0 0 0 1px rgba(255,255,255,0.9);
+}
+
+.feature-icon {
+  color: var(--color-primary);
+  transition: transform 0.4s ease;
+}
+
+.bento-card:hover .feature-icon {
+  transform: scale(1.15) rotate(-5deg);
 }
 
 .bento-large .bento-content {

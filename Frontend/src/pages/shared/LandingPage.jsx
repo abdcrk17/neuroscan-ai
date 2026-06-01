@@ -12,8 +12,18 @@ import Tilt from 'react-parallax-tilt';
 import './LandingPage.css';
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 40 },
+  hidden: { opacity: 0, y: 50 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
+};
+
+const springUp = {
+  hidden: { opacity: 0, y: 60, scale: 0.95 },
+  visible: { 
+    opacity: 1, 
+    y: 0, 
+    scale: 1,
+    transition: { type: "spring", stiffness: 80, damping: 20, mass: 1 } 
+  }
 };
 
 const staggerContainer = {
@@ -21,8 +31,18 @@ const staggerContainer = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.15
+      staggerChildren: 0.2,
+      delayChildren: 0.1
     }
+  }
+};
+
+const floatAnimation = {
+  y: [0, -20, 0],
+  transition: {
+    duration: 5,
+    repeat: Infinity,
+    ease: "easeInOut"
   }
 };
 
@@ -33,6 +53,10 @@ const LandingPage = () => {
 
   return (
     <div className="landing-layout">
+      {/* Orbes d'arrière-plan animées */}
+      <div className="bg-orb orb-1"></div>
+      <div className="bg-orb orb-2"></div>
+
       <CursorGlow />
       <ScrollToTop />
       <Header />
@@ -62,42 +86,59 @@ const LandingPage = () => {
                 le tout dans un environnement cloud hautement sécurisé.
               </motion.p>
               
-              <motion.div variants={fadeUp} className="hero-actions">
+              <motion.div variants={springUp} className="hero-actions">
                 {!isAuthenticated ? (
-                  <button onClick={() => navigate('/login')} className="btn-primary btn-large">
+                  <motion.button 
+                    whileHover={{ scale: 1.05 }} 
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => navigate('/login')} 
+                    className="btn-primary btn-large"
+                  >
                     Accéder à la plateforme <ArrowRight size={18} />
-                  </button>
+                  </motion.button>
                 ) : userRole === 'patient' ? (
-                  <button onClick={() => navigate('/dashboard-client')} className="btn-primary btn-large">
+                  <motion.button 
+                    whileHover={{ scale: 1.05 }} 
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => navigate('/dashboard-client')} 
+                    className="btn-primary btn-large"
+                  >
                     Consulter mon dossier <ArrowRight size={18} />
-                  </button>
+                  </motion.button>
                 ) : (
-                  <button onClick={() => navigate('/upload')} className="btn-primary btn-large">
+                  <motion.button 
+                    whileHover={{ scale: 1.05 }} 
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => navigate('/upload')} 
+                    className="btn-primary btn-large"
+                  >
                     Nouvelle Analyse IRM <ArrowRight size={18} />
-                  </button>
+                  </motion.button>
                 )}
               </motion.div>
             </div>
             
             <motion.div variants={fadeUp} className="hero-image">
-              <Tilt tiltMaxAngleX={8} tiltMaxAngleY={8} glareEnable={true} glareMaxOpacity={0.2} glarePosition="all" scale={1.03} transitionSpeed={2000}>
-                <div style={{ position: 'relative' }}>
-                  <img src="/minimal-brain.png" alt="Neuroscan AI Minimal Brain" style={{ mixBlendMode: 'multiply', width: '100%', display: 'block' }} />
-                  <div style={{ 
-                    position: 'absolute', 
-                    top: '30px', 
-                    left: '30px', 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    gap: '12px'
-                  }}>
-                    <Brain size={32} color="var(--color-primary)" />
-                    <span style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-primary)', letterSpacing: '-0.03em' }}>
-                      Neuroscan AI
-                    </span>
+              <motion.div animate={floatAnimation}>
+                <Tilt tiltMaxAngleX={8} tiltMaxAngleY={8} glareEnable={true} glareMaxOpacity={0.2} glarePosition="all" scale={1.03} transitionSpeed={2000}>
+                  <div style={{ position: 'relative' }}>
+                    <img src="/minimal-brain.png" alt="Neuroscan AI Minimal Brain" style={{ mixBlendMode: 'multiply', width: '100%', display: 'block' }} />
+                    <div style={{ 
+                      position: 'absolute', 
+                      top: '30px', 
+                      left: '30px', 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      gap: '12px'
+                    }}>
+                      <Brain size={32} color="var(--color-primary)" />
+                      <span style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--color-primary)', letterSpacing: '-0.03em' }}>
+                        Neuroscan AI
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </Tilt>
+                </Tilt>
+              </motion.div>
             </motion.div>
           </motion.div>
         </section>
@@ -125,7 +166,7 @@ const LandingPage = () => {
               viewport={{ once: false, margin: "-100px" }}
               variants={staggerContainer}
             >
-              <motion.div variants={fadeUp} className="step-card-modern">
+              <motion.div variants={springUp} className="step-card-modern">
                 <div className="step-number">01</div>
                 <div className="step-icon-wrapper">
                   <UploadCloud size={32} />
@@ -134,7 +175,7 @@ const LandingPage = () => {
                 <p>Téléversez instantanément vos fichiers DICOM ou images IRM standards sur nos serveurs. L'anonymisation est traitée automatiquement.</p>
               </motion.div>
               
-              <motion.div variants={fadeUp} className="step-card-modern">
+              <motion.div variants={springUp} className="step-card-modern">
                 <div className="step-number">02</div>
                 <div className="step-icon-wrapper">
                   <BrainCircuit size={32} />
@@ -143,7 +184,7 @@ const LandingPage = () => {
                 <p>Notre modèle d'Intelligence Artificielle segmente et met en évidence les anomalies structurelles en moins de 3 secondes par coupe.</p>
               </motion.div>
               
-              <motion.div variants={fadeUp} className="step-card-modern">
+              <motion.div variants={springUp} className="step-card-modern">
                 <div className="step-number">03</div>
                 <div className="step-icon-wrapper">
                   <FileCheck size={32} />
@@ -175,7 +216,7 @@ const LandingPage = () => {
             viewport={{ once: false, margin: "-100px" }}
             variants={staggerContainer}
           >
-            <motion.div variants={fadeUp} className="bento-large">
+            <motion.div variants={springUp} className="bento-large">
               <Tilt tiltMaxAngleX={2} tiltMaxAngleY={2} glareEnable={true} glareMaxOpacity={0.05} scale={1.01} transitionSpeed={1000} className="bento-card">
                 <div className="bento-content">
                   <ActivitySquare size={48} className="feature-icon" />
@@ -187,7 +228,7 @@ const LandingPage = () => {
               </Tilt>
             </motion.div>
 
-            <motion.div variants={fadeUp} className="bento-small">
+            <motion.div variants={springUp} className="bento-small">
               <Tilt tiltMaxAngleX={4} tiltMaxAngleY={4} glareEnable={true} glareMaxOpacity={0.05} scale={1.02} transitionSpeed={1000} className="bento-card">
                 <div className="bento-content">
                   <Zap size={36} className="feature-icon" />
@@ -197,7 +238,7 @@ const LandingPage = () => {
               </Tilt>
             </motion.div>
 
-            <motion.div variants={fadeUp} className="bento-small">
+            <motion.div variants={springUp} className="bento-small">
               <Tilt tiltMaxAngleX={4} tiltMaxAngleY={4} glareEnable={true} glareMaxOpacity={0.05} scale={1.02} transitionSpeed={1000} className="bento-card">
                 <div className="bento-content">
                   <Lock size={36} className="feature-icon" />
