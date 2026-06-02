@@ -45,7 +45,7 @@ const ClientDashboard = () => {
         >
           
           {/* Header Area */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '2rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
             <div>
               <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem' }}>Mardi 24 Novembre 2026</p>
               <h1 style={{ fontSize: '2rem', color: 'var(--color-secondary)', fontWeight: 800, letterSpacing: '-0.02em' }}>Bonjour, Jean</h1>

@@ -51,3 +51,42 @@
   font-weight: 700;
   font-size: 0.9rem;
 }
+
+/* === Mobile Sidebar (Drawer) === */
+@media (max-width: 768px) {
+  .client-sidebar {
+    position: fixed;
+    z-index: 1000;
+    height: 100vh;
+    left: 0;
+    top: 0;
+    transform: translateX(0);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .client-sidebar.collapsed {
+    transform: translateX(-100%);
+    width: 260px; /* keep width same, just hide it */
+    box-shadow: none;
+  }
+
+  /* Make sure internal elements don't hide when "collapsed" on mobile since it's just off-screen */
+  .client-sidebar.collapsed .sidebar-brand {
+    display: flex;
+  }
+  .client-sidebar.collapsed .sidebar-header {
+    justify-content: space-between;
+    padding: 0 1.5rem;
+  }
+  .client-sidebar.collapsed .sidebar-link {
+    justify-content: flex-start;
+    padding: 0.75rem 1rem;
+  }
+  .client-sidebar.collapsed .sidebar-link span {
+    display: inline;
+  }
+  .client-sidebar.collapsed .sidebar-footer {
+    padding: 1.5rem;
+    justify-content: flex-start;
+  }
+}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Brain, Activity, LogOut } from 'lucide-react';
+import { Brain, Activity, LogOut, Menu } from 'lucide-react';
 import './Header.css';
 
 const Header = () => {
@@ -30,7 +30,9 @@ const Header = () => {
             </div>
           </Link>
         ) : (
-          <div></div> /* Maintient l'alignement flex-end */
+          <button className="mobile-menu-btn" onClick={() => window.dispatchEvent(new Event('toggle-sidebar'))}>
+            <Menu size={24} color="var(--color-secondary)" />
+          </button>
         )}
         
         <nav className="header-nav">

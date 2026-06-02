@@ -609,3 +609,56 @@
     flex-direction: column;
   }
 }
+
+/* === Mobile Dashboard Optimization === */
+@media (max-width: 768px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .saas-card {
+    padding: 1rem;
+  }
+  
+  .saas-card-header {
+    margin-bottom: 1rem;
+  }
+  
+  .page-container {
+    padding: 1.5rem 1rem !important; /* Override inline styles from React components if any */
+  }
+
+  .dashboard-bento {
+    gap: 1rem;
+  }
+  
+  .timeline {
+    padding-left: 0.5rem;
+  }
+  
+  .alert-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}
+
+/* Sidebar Overlay */
+.sidebar-overlay {
+  display: none;
+}
+@media (max-width: 768px) {
+  .sidebar-overlay.active {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 999;
+  }
+}

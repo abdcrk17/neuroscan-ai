@@ -452,3 +452,79 @@
   color: var(--color-text-faint);
   font-size: 0.85rem;
 }
+
+/* === Mobile Landing Page Optimization === */
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 6rem 1rem 4rem;
+  }
+  
+  .hero-badge {
+    margin: 0 auto 1.5rem auto;
+  }
+  
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  
+  .hero-actions .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .steps-section {
+    padding: 4rem 1rem;
+  }
+  
+  .sticky-container {
+    gap: 1.5rem;
+  }
+  
+  .sticky-header .section-title {
+    font-size: 2rem;
+  }
+  
+  .step-card-modern {
+    padding: 2rem 1.5rem;
+  }
+  
+  .step-number {
+    font-size: 5rem;
+    right: 10px;
+    top: -10px;
+  }
+  
+  .bento-section {
+    padding: 4rem 1rem;
+  }
+  
+  .bento-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .bento-large, .bento-small {
+    grid-column: span 1;
+  }
+  
+  .bento-card {
+    padding: 2rem 1.5rem;
+  }
+  
+  .bento-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    text-align: center;
+  }
+  
+  .brand-logo {
+    justify-content: center;
+  }
+}
