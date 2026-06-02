@@ -18,11 +18,12 @@
 .bg-orb {
   position: fixed;
   border-radius: 50%;
-  filter: blur(100px);
+  filter: blur(80px);
   z-index: 0;
   opacity: 0.35;
   animation: floatOrb 15s ease-in-out infinite alternate;
   pointer-events: none;
+  will-change: transform;
 }
 .orb-1 {
   width: 50vw; height: 50vw;
@@ -39,8 +40,8 @@
 }
 
 @keyframes floatOrb {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-5%, 10%) scale(1.2); }
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-5%, 10%, 0) scale(1.1); }
 }
 
 /* Animations */
@@ -240,6 +241,7 @@
   box-shadow: 0 20px 40px -15px rgba(0,0,0,0.05), inset 0 0 0 1px rgba(255,255,255,0.6);
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
+  will-change: transform;
 }
 
 .step-card-modern:hover {
@@ -316,6 +318,7 @@
   overflow: hidden;
   text-align: left;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+  will-change: transform;
 }
 
 .bento-card:hover {

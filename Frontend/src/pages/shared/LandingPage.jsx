@@ -217,7 +217,7 @@ const LandingPage = () => {
             variants={staggerContainer}
           >
             <motion.div variants={springUp} className="bento-large">
-              <Tilt tiltMaxAngleX={2} tiltMaxAngleY={2} glareEnable={true} glareMaxOpacity={0.05} scale={1.01} transitionSpeed={1000} className="bento-card">
+              <motion.div whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 300 }} className="bento-card">
                 <div className="bento-content">
                   <ActivitySquare size={48} className="feature-icon" />
                   <div>
@@ -225,27 +225,27 @@ const LandingPage = () => {
                     <p>Architectures Deep Learning (U-Net modifiés) entraînées spécifiquement sur la détection précoce de gliomes et méningiomes. Analyse structurelle à haute résolution pour soutenir votre expertise diagnostique avec une fiabilité maximale.</p>
                   </div>
                 </div>
-              </Tilt>
+              </motion.div>
             </motion.div>
 
             <motion.div variants={springUp} className="bento-small">
-              <Tilt tiltMaxAngleX={4} tiltMaxAngleY={4} glareEnable={true} glareMaxOpacity={0.05} scale={1.02} transitionSpeed={1000} className="bento-card">
+              <motion.div whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 300 }} className="bento-card">
                 <div className="bento-content">
                   <Zap size={36} className="feature-icon" />
                   <h3>Inférence Temps Réel</h3>
                   <p>Infrastructure cloud optimisée permettant d'analyser des volumes d'IRM lourds sans surcharger vos équipements locaux.</p>
                 </div>
-              </Tilt>
+              </motion.div>
             </motion.div>
 
             <motion.div variants={springUp} className="bento-small">
-              <Tilt tiltMaxAngleX={4} tiltMaxAngleY={4} glareEnable={true} glareMaxOpacity={0.05} scale={1.02} transitionSpeed={1000} className="bento-card">
+              <motion.div whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 300 }} className="bento-card">
                 <div className="bento-content">
                   <Lock size={36} className="feature-icon" />
                   <h3>Sécurité Stateless</h3>
                   <p>Vos données sont analysées en mémoire vive et jamais conservées, garantissant une stricte conformité RGPD/HIPAA.</p>
                 </div>
-              </Tilt>
+              </motion.div>
             </motion.div>
           </motion.div>
         </section>
