@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UploadCloud, File, AlertCircle, CheckCircle2, User } from 'lucide-react';
 import Header from '../../layouts/Header';
+import Sidebar from '../../layouts/Sidebar';
 import { motion } from 'framer-motion';
 import Tilt from 'react-parallax-tilt';
 import './UploadPage.css';
@@ -96,12 +97,15 @@ const UploadPage = () => {
   };
 
   return (
-    <div className="upload-layout">
-      <Header />
+    <div className="dashboard-layout">
+      <Sidebar />
       
-      <main className="upload-main page-container">
-        <div className="upload-header">
-          <h2>Nouvelle Analyse IRM</h2>
+      <div className="dashboard-main" style={{ backgroundColor: '#f8fafc' }}>
+        <Header />
+        
+        <main className="page-container" style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 2.5rem' }}>
+          <div className="upload-header" style={{ marginBottom: '2rem' }}>
+            <h2 style={{ fontSize: '1.8rem', color: 'var(--color-secondary)', marginBottom: '0.5rem' }}>Nouvelle Analyse IRM</h2>
           <p>Importez l'imagerie médicale du patient pour détection assistée par IA</p>
         </div>
 
@@ -232,7 +236,8 @@ const UploadPage = () => {
             </Tilt>
           </motion.aside>
         </motion.div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 };

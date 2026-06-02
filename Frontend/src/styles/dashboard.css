@@ -173,7 +173,8 @@
   text-decoration: underline;
 }
 
-/* === BENTO WIDGETS === */
+/* === ENTERPRISE SAAS DASHBOARD STYLES === */
+
 .dashboard-bento {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -181,56 +182,295 @@
   margin-bottom: 2rem;
 }
 
-.bento-card {
+/* Refined Cards */
+.saas-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.02);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
 }
 
-.bento-card-header {
+.saas-card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.25rem;
 }
 
-.bento-card-header h3 {
+.saas-card-header h3 {
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-secondary);
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-/* Calendar Widget */
-.calendar-widget .day-row {
+/* KPI Cards with Sparklines */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpi-card {
+  padding: 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.kpi-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.kpi-title {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.kpi-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--color-secondary);
+  line-height: 1;
+}
+
+.kpi-trend {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--color-border);
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
-.calendar-widget .day-row:last-child {
+
+.kpi-sparkline {
+  width: 80px;
+  height: 40px;
+}
+
+/* High Density Table */
+.data-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background-color: rgba(248, 250, 252, 0.5);
+  border-bottom: 1px solid var(--color-border);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.data-table td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.data-table tr:last-child td {
   border-bottom: none;
 }
-.calendar-widget .date-box {
+
+.data-table tr:hover {
+  background-color: rgba(241, 245, 249, 0.3);
+}
+
+/* Patient Cell */
+.patient-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.patient-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   background-color: var(--color-primary-faint);
   color: var(--color-primary);
-  border-radius: var(--radius-sm);
-  padding: 0.5rem;
-  text-align: center;
-  min-width: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.8rem;
 }
-.calendar-widget .date-box span {
+
+.patient-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.patient-id {
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+
+.patient-age {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+/* Confidence Bar */
+.confidence-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 120px;
+}
+
+.confidence-bar-bg {
+  flex: 1;
+  height: 6px;
+  background-color: var(--color-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.confidence-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.confidence-value {
+  font-size: 0.8rem;
+  font-weight: 600;
+  width: 35px;
+}
+
+/* Minimal Status Badge */
+.status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+.status-dot::before {
+  content: '';
   display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-dot.warning::before { background-color: var(--color-warning); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2); }
+.status-dot.success::before { background-color: var(--color-success); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
+
+/* SVG Area Chart */
+.area-chart-container {
+  height: 200px;
+  width: 100%;
+  position: relative;
+  margin-top: 1rem;
+}
+
+/* Timeline Agenda */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  position: relative;
+  padding-left: 1rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background-color: var(--color-border);
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.timeline-dot {
+  position: absolute;
+  top: 5px;
+  left: -1.5rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  border: 2px solid white;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+.timeline-time {
   font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 0.2rem;
 }
-.calendar-widget .date-box strong {
-  font-size: 1.2rem;
-  line-height: 1;
+
+.timeline-content h4 {
+  font-size: 0.95rem;
+  color: var(--color-secondary);
+  margin-bottom: 0.2rem;
+}
+
+.timeline-content p {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* Urgent Alerts List */
+.alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.alert-item {
+  background-color: rgba(239, 68, 68, 0.05);
+  border-left: 3px solid var(--color-danger);
+  padding: 0.75rem 1rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.alert-info h4 {
+  font-size: 0.9rem;
+  color: var(--color-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.alert-info p {
+  font-size: 0.8rem;
+  color: var(--color-danger);
 }
 
 /* Message Widget */

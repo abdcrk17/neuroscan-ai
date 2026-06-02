@@ -18,7 +18,7 @@ const Sidebar = () => {
           onClick={() => setIsCollapsed(!isCollapsed)}
           aria-label="Toggle Sidebar"
         >
-          {isCollapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
+          <Menu size={20} />
         </button>
       </div>
       
