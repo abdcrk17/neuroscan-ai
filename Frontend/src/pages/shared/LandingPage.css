@@ -185,8 +185,9 @@
   background-color: rgba(248, 250, 252, 0.4);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid rgba(226, 232, 240, 0.6);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+  border: 1px solid rgba(226, 232, 240, 0.6);
+  border-radius: 48px;
+  margin: 2rem 2rem;
   position: relative;
   overflow: visible;
 }
@@ -287,6 +288,28 @@
 .bento-section {
   padding: 8rem 2rem;
   background-color: transparent;
+}
+
+.bento-section .section-header {
+  text-align: left;
+  max-width: 1200px;
+  margin: 0 auto 4rem;
+}
+
+.bento-section .section-title {
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.bento-section .section-subtitle {
+  font-size: clamp(1.1rem, 2vw, 1.25rem);
+  color: var(--color-text-muted);
+  line-height: 1.6;
 }
 
 .bento-grid {
@@ -476,6 +499,8 @@
   
   .steps-section {
     padding: 4rem 1rem;
+    margin: 1rem 1rem;
+    border-radius: 24px;
   }
   
   .sticky-container {
