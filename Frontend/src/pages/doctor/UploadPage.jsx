@@ -1,241 +1,181 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { UploadCloud, File, AlertCircle, CheckCircle2, User } from 'lucide-react';
-import Header from '../../layouts/Header';
-import Sidebar from '../../layouts/Sidebar';
-import { motion } from 'framer-motion';
-import Tilt from 'react-parallax-tilt';
-import './UploadPage.css';
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
-};
-
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15
-    }
-  }
-};
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { AlertCircle, CheckCircle2, File, UploadCloud, User } from "lucide-react";
+import { createAnalysis } from "../../Redux/Analyses/actions";
+import { fetchPatients } from "../../Redux/Users/actions";
+import Header from "../../layouts/Header";
+import Sidebar from "../../layouts/Sidebar";
+import "./UploadPage.css";
 
 const UploadPage = () => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [dragActive, setDragActive] = useState(false);
+  const analysisError = useSelector((state) => state.analyses.error);
+  const { patients, patientsLoading, patientsError } = useSelector((state) => state.user);
   const [file, setFile] = useState(null);
-  const [patientId, setPatientId] = useState('');
-  const [patientAge, setPatientAge] = useState('');
-  
-  // Status states: 'idle', 'uploading', 'analyzing'
-  const [status, setStatus] = useState('idle');
+  const [patientId, setPatientId] = useState("");
+  const [patientAge, setPatientAge] = useState("");
+  const [status, setStatus] = useState("idle");
+  const [dragActive, setDragActive] = useState(false);
 
-  const handleDrag = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
+  useEffect(() => {
+    dispatch(fetchPatients());
+  }, [dispatch]);
+
+  const calculateAge = (patient) => {
+    if (patient.age) return String(patient.age);
+    if (!patient.datenaiss) return "";
+    const birthDate = new Date(patient.datenaiss);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDifference = today.getMonth() - birthDate.getMonth();
+    if (
+      monthDifference < 0 ||
+      (monthDifference === 0 && today.getDate() < birthDate.getDate())
+    ) {
+      age -= 1;
     }
+    return age >= 0 ? String(age) : "";
   };
 
-  const handleDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      setFile(e.dataTransfer.files[0]);
-    }
+  const handlePatientChange = (event) => {
+    const id = event.target.value;
+    setPatientId(id);
+    const patient = patients.find((item) => item._id === id);
+    setPatientAge(patient ? calculateAge(patient) : "");
   };
 
-  const handleChange = (e) => {
-    e.preventDefault();
-    if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
-    }
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     if (!file || !patientId) return;
+    setStatus("analyzing");
+    const result = await dispatch(createAnalysis({ file, patientId, patientAge }));
+    if (result.meta.requestStatus === "fulfilled") {
+      navigate(`/results/${result.payload._id}`);
+    } else {
+      setStatus("idle");
+    }
+  };
 
-    /*
-      TODO: Intégration Backend (Express/Mongo)
-      Exemple de fetch API:
-      
-      const formData = new FormData();
-      formData.append('mri_image', file);
-      formData.append('patientId', patientId);
-      formData.append('patientAge', patientAge);
-      
-      // 1. Upload
-      setStatus('uploading');
-      await fetch('/api/upload', { method: 'POST', body: formData });
-      
-      // 2. Lancement Analyse
-      setStatus('analyzing');
-      const response = await fetch('/api/analyze', { method: 'POST', ... });
-      const result = await response.json();
-      
-      // 3. Redirection
-      navigate(`/results/${result.id}`);
-    */
-
-    // Simulation de l'appel API pour la démo
-    setStatus('uploading');
-    
-    setTimeout(() => {
-      setStatus('analyzing');
-      setTimeout(() => {
-        // Redirection mock vers un ID généré
-        navigate(`/results/sim-${Date.now()}`);
-      }, 2000);
-    }, 1500);
+  const selectFile = (files) => {
+    if (files?.[0]) setFile(files[0]);
   };
 
   return (
     <div className="dashboard-layout">
       <Sidebar />
-      
-      <div className="dashboard-main" style={{ backgroundColor: '#f8fafc' }}>
+      <div className="dashboard-main">
         <Header />
-        
-        <main className="page-container" style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 2.5rem' }}>
-          <div className="upload-header" style={{ marginBottom: '2rem' }}>
-            <h2 style={{ fontSize: '1.8rem', color: 'var(--color-secondary)', marginBottom: '0.5rem' }}>Nouvelle Analyse IRM</h2>
-          <p>Importez l'imagerie médicale du patient pour détection assistée par IA</p>
-        </div>
-
-        <motion.div 
-          className="upload-content"
-          initial="hidden"
-          animate="visible"
-          variants={staggerContainer}
-        >
-          <motion.form variants={fadeUp} className="upload-form card" onSubmit={handleSubmit}>
-            
-            {/* Formulaire Patient */}
-            <div className="form-section">
-              <h3 className="section-title">
-                <User size={18} />
-                Informations Patient
-              </h3>
-              <div className="form-grid">
-                <div className="input-group">
-                  <label htmlFor="patientId">ID Patient / N° Dossier</label>
-                  <input 
-                    type="text" 
-                    id="patientId" 
-                    placeholder="Ex: PAT-2023-089" 
-                    value={patientId}
-                    onChange={(e) => setPatientId(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="input-group">
-                  <label htmlFor="patientAge">Âge du patient</label>
-                  <input 
-                    type="number" 
-                    id="patientAge" 
-                    placeholder="Années" 
-                    min="0"
-                    max="120"
-                    value={patientAge}
-                    onChange={(e) => setPatientAge(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Zone Drag & Drop */}
-            <div className="form-section">
-               <h3 className="section-title">
-                <File size={18} />
-                Fichier IRM
-              </h3>
-              
-              <motion.div 
-                className={`drop-zone ${dragActive ? 'active' : ''} ${file ? 'has-file' : ''}`}
-                onDragEnter={handleDrag}
-                onDragLeave={handleDrag}
-                onDragOver={handleDrag}
-                onDrop={handleDrop}
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.99 }}
-              >
-                <input 
-                  type="file" 
-                  id="file-upload" 
-                  className="file-input-hidden"
-                  accept=".dcm, .png, .jpg, .jpeg"
-                  onChange={handleChange}
-                />
-                
-                {!file ? (
-                  <label htmlFor="file-upload" className="drop-zone-content">
-                    <UploadCloud size={48} color="var(--color-primary-light)" />
-                    <p className="drop-main-text">Glissez-déposez le fichier ici</p>
-                    <p className="drop-sub-text">ou cliquez pour parcourir (DICOM, PNG, JPEG)</p>
-                  </label>
-                ) : (
-                  <div className="file-selected">
-                    <CheckCircle2 size={32} color="var(--color-success)" />
-                    <span className="file-name">{file.name}</span>
-                    <button 
-                      type="button" 
-                      className="btn-remove" 
-                      onClick={() => setFile(null)}
-                      disabled={status !== 'idle'}
+        <main className="page-container" style={{ maxWidth: 1200, margin: "0 auto", padding: "2rem 2.5rem" }}>
+          <div className="upload-header">
+            <h2>Nouvelle Analyse IRM</h2>
+            <p>Sélectionnez un patient puis importez son image IRM.</p>
+          </div>
+          <div className="upload-content">
+            <form className="upload-form card" onSubmit={handleSubmit}>
+              <div className="form-section">
+                <h3 className="section-title"><User size={18} /> Informations Patient</h3>
+                <div className="form-grid">
+                  <div className="input-group">
+                    <label htmlFor="patientId">Nom du patient</label>
+                    <select
+                      id="patientId"
+                      value={patientId}
+                      onChange={handlePatientChange}
+                      disabled={patientsLoading}
+                      required
                     >
-                      Retirer
-                    </button>
+                      <option value="">
+                        {patientsLoading ? "Chargement des patients..." : "Sélectionner un patient"}
+                      </option>
+                      {patients.map((patient) => (
+                        <option key={patient._id} value={patient._id}>
+                          {patient.prenom} {patient.nom}
+                          {patient.cin ? ` — CIN: ${patient.cin}` : ""}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                )}
-              </motion.div>
-            </div>
-
-            {/* Statut de progression (Visible seulement pendant la soumission) */}
-            {status !== 'idle' && (
-              <div className="status-container">
-                <div className="progress-bar-bg">
-                  <div className={`progress-bar-fill ${status === 'analyzing' ? 'analyzing' : 'uploading'}`}></div>
+                  <div className="input-group">
+                    <label htmlFor="patientAge">Âge du patient</label>
+                    <input
+                      id="patientAge"
+                      type="number"
+                      min="0"
+                      max="120"
+                      value={patientAge}
+                      onChange={(event) => setPatientAge(event.target.value)}
+                      placeholder="Calculé depuis le profil patient"
+                      required
+                    />
+                  </div>
                 </div>
-                <p className="status-text">
-                  {status === 'uploading' ? 'Téléchargement sécurisé en cours...' : 'Analyse par modèle IA en cours...'}
-                </p>
+                {patientsError && <div className="login-error"><AlertCircle size={18} />{patientsError}</div>}
+                {!patientsLoading && !patientsError && patients.length === 0 && (
+                  <p style={{ color: "var(--color-text-muted)", marginTop: "0.75rem" }}>
+                    Aucun patient inscrit dans la base de données.
+                  </p>
+                )}
               </div>
-            )}
 
-            {/* Actions */}
-            <div className="form-actions">
-               <button 
-                type="submit" 
-                className="btn-primary"
-                disabled={!file || !patientId || status !== 'idle'}
-              >
-                Démarrer l'Analyse
-              </button>
-            </div>
-            
-          </motion.form>
+              <div className="form-section">
+                <h3 className="section-title"><File size={18} /> Image IRM</h3>
+                <div
+                  className={`drop-zone ${dragActive ? "active" : ""} ${file ? "has-file" : ""}`}
+                  onDragEnter={(event) => { event.preventDefault(); setDragActive(true); }}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDragLeave={() => setDragActive(false)}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    setDragActive(false);
+                    selectFile(event.dataTransfer.files);
+                  }}
+                >
+                  <input
+                    id="file-upload"
+                    className="file-input-hidden"
+                    type="file"
+                    accept=".png,.jpg,.jpeg"
+                    onChange={(event) => selectFile(event.target.files)}
+                  />
+                  {!file ? (
+                    <label htmlFor="file-upload" className="drop-zone-content">
+                      <UploadCloud size={48} />
+                      <p className="drop-main-text">Glissez-déposez l'image ici</p>
+                      <p className="drop-sub-text">ou cliquez pour parcourir (PNG, JPEG)</p>
+                    </label>
+                  ) : (
+                    <div className="file-selected">
+                      <CheckCircle2 size={32} />
+                      <span className="file-name">{file.name}</span>
+                      <button type="button" className="btn-remove" onClick={() => setFile(null)} disabled={status !== "idle"}>Retirer</button>
+                    </div>
+                  )}
+                </div>
+              </div>
 
-          {/* Info Side Panel */}
-          <motion.aside variants={fadeUp} className="upload-info">
-            <Tilt tiltMaxAngleX={3} tiltMaxAngleY={3} glareEnable={true} glareMaxOpacity={0.05} scale={1.02} transitionSpeed={1000} className="info-card">
-              <AlertCircle size={24} color="var(--color-primary)" />
-              <h4>Instructions Cliniques</h4>
-              <ul>
-                <li>Assurez-vous que l'image est de haute qualité, sans artefacts majeurs.</li>
-                <li>Le format DICOM est recommandé pour conserver les métadonnées.</li>
-                <li>Pensez à anonymiser toutes les informations non requises avant l'upload si votre système PAC local ne le fait pas.</li>
-              </ul>
-            </Tilt>
-          </motion.aside>
-        </motion.div>
+              {status !== "idle" && (
+                <div className="status-container">
+                  <div className="progress-bar-bg"><div className="progress-bar-fill analyzing" /></div>
+                  <p className="status-text">Analyse par le modèle IA en cours...</p>
+                </div>
+              )}
+              {analysisError && status === "idle" && <div className="login-error"><AlertCircle size={18} />{analysisError}</div>}
+              <div className="form-actions">
+                <button className="btn-primary" disabled={!file || !patientId || !patientAge || status !== "idle"}>
+                  Démarrer l'analyse
+                </button>
+              </div>
+            </form>
+            <aside className="upload-info">
+              <div className="info-card">
+                <AlertCircle size={24} />
+                <h4>Important</h4>
+                <p>Ce résultat est une aide à la décision et doit être validé par un professionnel de santé.</p>
+              </div>
+            </aside>
+          </div>
         </main>
       </div>
     </div>

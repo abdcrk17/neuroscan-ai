@@ -5,7 +5,8 @@ const USER_COOKIE_ONE = process.env.USER_COOKIE_ONE;
 const USER_COOKIE_TWO = process.env.USER_COOKIE_TWO;
 const cookieOptions = {
   sameSite: "Lax",
-  secure: false,
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
   path: "/",
   expires: new Date(Date.now() + 24 * 60 * 60 * 1000),
 };
@@ -99,6 +100,48 @@ class userController {
       console.error(err);
       res.status(500).json({ message: "Internal server error" });
     }
+  }
+
+  async me(req, res) {
+    return res.status(200).json({ user: req.user });
+  }
+
+  async patients(req, res) {
+    if (req.auth.role !== "medecin") {
+      return res.status(403).json({ message: "Accès réservé aux médecins" });
+    }
+    const result = await user.getPatients();
+    return res.status(result.status).json(
+      result.success
+        ? { patients: result.result }
+        : { message: result.message },
+    );
+  }
+
+  async updateProfile(req, res) {
+    const result = await user.updateProfile(req.auth.id, req.auth.role, req.body);
+    return res.status(result.status).json({
+      message: result.message,
+      ...(result.result ? { user: result.result } : {}),
+    });
+  }
+
+  async updatePassword(req, res) {
+    const result = await user.updatePassword(
+      req.auth.id,
+      req.auth.role,
+      req.body.currentPassword,
+      req.body.newPassword,
+    );
+    return res.status(result.status).json({ message: result.message });
+  }
+
+  async updatePreferences(req, res) {
+    const result = await user.updatePreferences(req.auth.id, req.auth.role, req.body);
+    return res.status(result.status).json({
+      message: result.message,
+      ...(result.result ? { user: result.result } : {}),
+    });
   }
 }
 

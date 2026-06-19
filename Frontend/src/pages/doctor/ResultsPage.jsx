@@ -1,187 +1,155 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ShieldAlert, ShieldCheck, ChevronLeft, Download, Eye } from 'lucide-react';
-import Header from '../../layouts/Header';
-import { motion } from 'framer-motion';
-import './ResultsPage.css';
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
+import { ChevronLeft, Download, ShieldAlert, ShieldCheck } from "lucide-react";
+import axios from "axios";
+import { API, fetchAnalysis, validateAnalysis } from "../../Redux/Analyses/actions";
+import Header from "../../layouts/Header";
+import "./ResultsPage.css";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } }
-};
-
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
+const labels = {
+  glioma: "Gliome",
+  meningioma: "Méningiome",
+  notumor: "Aucune tumeur détectée",
+  pituitary: "Tumeur hypophysaire",
 };
 
 const ResultsPage = () => {
   const { id } = useParams();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const userRole = localStorage.getItem('userRole') || 'medecin';
-  
-  // Mock data state
-  const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { current: result, loading, error } = useSelector((state) => state.analyses);
+  const role = localStorage.getItem("userRole") || "patient";
+  const [doctorNotes, setDoctorNotes] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
 
   useEffect(() => {
-    /* 
-      TODO: Remplacer par un véritable appel API au backend
-      Exemple:
-      const fetchResult = async () => {
-        try {
-          const response = await fetch(`/api/results/${id}`);
-          const data = await response.json();
-          setResult(data);
-        } catch (error) { ... }
-      }
-    */
-    
-    // Simulate API fetch delay
-    const timer = setTimeout(() => {
-      // Mock data pour la présentation
-      setResult({
-        id: id || 'SIM-8991',
-        patientId: 'PAT-2023-089',
-        date: new Date().toLocaleDateString(),
-        // On simule une détection (peut être basculé pour tester l'autre état)
-        hasAnomaly: true, 
-        confidence: 98.4,
-        type: 'Gliome suspecté (Grade bas)',
-        notes: 'Analyse automatique : Zone hyperintense détectée dans le lobe frontal droit.'
-      });
-      setLoading(false);
-    }, 800);
+    dispatch(fetchAnalysis(id));
+  }, [dispatch, id]);
 
-    return () => clearTimeout(timer);
-  }, [id]);
+  useEffect(() => {
+    setDoctorNotes(result?.doctorNotes || "");
+  }, [result]);
 
-  if (loading) {
-    return (
-      <div className="layout-full">
-        <Header />
-        <div className="loading-state">
-           <div className="spinner"></div>
-           <p>Récupération des résultats d'analyse...</p>
-        </div>
-      </div>
-    );
-  }
+  if (loading && !result) return <div className="layout-full"><Header /><div className="loading-state"><div className="spinner" /><p>Récupération du résultat...</p></div></div>;
+  if (error && !result) return <div className="layout-full"><Header /><div className="loading-state"><p>{error}</p></div></div>;
+  if (!result) return null;
+
+  const hasAnomaly = result.className !== "notumor";
+  const createdAt = new Date(result.createdAt).toLocaleString("fr-FR");
+
+  const exportPdf = async () => {
+    setExporting(true);
+    setExportError("");
+    try {
+      const response = await axios.get(
+        `${API}/api/analyses/${result._id}/report`,
+        { responseType: "blob", withCredentials: true },
+      );
+      const disposition = response.headers["content-disposition"] || "";
+      const encodedName = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+      const regularName = disposition.match(/filename="?([^";]+)"?/i)?.[1];
+      const filename = encodedName
+        ? decodeURIComponent(encodedName)
+        : regularName || `neuroscan-${result._id}.pdf`;
+      const url = URL.createObjectURL(response.data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (downloadError) {
+      setExportError(
+        downloadError.response?.data?.message || "Impossible d'exporter le rapport PDF.",
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <div className="layout-full">
       <Header />
-      
       <main className="results-main page-container">
-        
         <div className="results-header">
-          <button className="btn-back" onClick={() => navigate(userRole === 'patient' ? '/dashboard-client' : '/dashboard')}>
-            <ChevronLeft size={20} />
-            Retour à l'Espace {userRole === 'patient' ? 'Patient' : 'Professionnel'}
+          <button className="btn-back" onClick={() => navigate(role === "medecin" ? "/dashboard" : "/dashboard-client")}>
+            <ChevronLeft size={20} /> Retour
           </button>
-          
           <div className="results-actions">
-            <button className="btn-secondary">
+            <button className="btn-secondary" onClick={exportPdf} disabled={exporting}>
               <Download size={18} />
-              Exporter PDF
+              {exporting ? "Génération..." : "Exporter PDF"}
             </button>
           </div>
         </div>
-
-        <motion.div 
-          className="results-content"
-          initial="hidden"
-          animate="visible"
-          variants={staggerContainer}
-        >
-          
-          {/* Colonne Gauche: Image IRM */}
-          <motion.div variants={fadeUp} className="mri-viewer card">
-            <div className="viewer-header">
-              <h3>Image Source et Heatmap</h3>
-              <div className="viewer-controls">
-                <button className="viewer-btn active"><Eye size={16}/> Standard</button>
-                <button className="viewer-btn"><Eye size={16}/> Heatmap IA</button>
-              </div>
-            </div>
-            
+        {exportError && <div className="login-error">{exportError}</div>}
+        <div className="results-content">
+          <div className="mri-viewer card">
+            <div className="viewer-header"><h3>Image source</h3></div>
             <div className="mri-image-container">
-              {/* Espace prévu pour l'image IRM générée ou via API */}
-              <div className="mock-mri-image">
-                {result.hasAnomaly && (
-                  <div className="mock-heatmap-overlay" title="Zone suspectée"></div>
-                )}
-                <span className="mock-mri-text">DICOM Viewer Placeholder<br/>Coupe Axiale T2</span>
-              </div>
+              <img
+                src={`${API}/api/analyses/${result._id}/image`}
+                alt="IRM analysée"
+                style={{ width: "100%", maxHeight: 520, objectFit: "contain" }}
+              />
             </div>
-
             <div className="patient-summary">
-              <div className="summary-item">
-                <span className="label">ID Patient</span>
-                <span className="value">{result.patientId}</span>
-              </div>
-              <div className="summary-item">
-                <span className="label">Date d'Analyse</span>
-                <span className="value">{result.date}</span>
-              </div>
+              <div className="summary-item"><span className="label">Patient</span><span className="value">{result.patientName || result.patientId}</span></div>
+              <div className="summary-item"><span className="label">Date</span><span className="value">{createdAt}</span></div>
             </div>
-          </motion.div>
-
-          {/* Colonne Droite: Résultats de l'IA */}
-          <motion.div variants={fadeUp} className="ai-report-container">
-            <div className={`status-banner card ${result.hasAnomaly ? 'danger' : 'success'}`}>
-              <div className="status-icon">
-                {result.hasAnomaly ? <ShieldAlert size={36} /> : <ShieldCheck size={36} />}
-              </div>
-              <div className="status-info">
-                <h2>{result.hasAnomaly ? 'Anomalie Détectée' : 'Aucune Anomalie'}</h2>
-                <p>Classification assistée par Intelligence Artificielle</p>
-              </div>
+          </div>
+          <div className="ai-report-container">
+            <div className={`status-banner card ${hasAnomaly ? "danger" : "success"}`}>
+              <div className="status-icon">{hasAnomaly ? <ShieldAlert size={36} /> : <ShieldCheck size={36} />}</div>
+              <div className="status-info"><h2>{hasAnomaly ? "Anomalie détectée" : "Aucune tumeur détectée"}</h2><p>Classification assistée par IA</p></div>
             </div>
-
             <div className="metrics-card card">
-              <div className="metric-row">
-                <div className="metric-label">Score de Confiance IA :</div>
-                <div className="metric-value-container">
-                  <span className={`confidence-value ${result.hasAnomaly ? 'text-danger' : 'text-success'}`}>
-                    {result.confidence}%
-                  </span>
-                </div>
-              </div>
-              
-              <div className="confidence-bar-bg">
-                 <div 
-                   className={`confidence-bar-fill ${result.hasAnomaly ? 'bg-danger' : 'bg-success'}`} 
-                   style={{width: `${result.confidence}%`}}
-                 ></div>
-              </div>
-
-              {result.hasAnomaly && (
-                <div className="anomaly-details">
-                  <h4>Classification Typologique :</h4>
-                  <p className="anomaly-type">{result.type}</p>
-                </div>
-              )}
+              <div className="metric-row"><div className="metric-label">Confiance IA</div><strong>{Number(result.confidence).toFixed(2)}%</strong></div>
+              <div className="confidence-bar-bg"><div className={`confidence-bar-fill ${hasAnomaly ? "bg-danger" : "bg-success"}`} style={{ width: `${result.confidence}%` }} /></div>
+              <div className="anomaly-details"><h4>Classification</h4><p className="anomaly-type">{labels[result.className] || result.className}</p></div>
             </div>
-
             <div className="notes-card card">
-              <h3>Notes de Synthèse (IA)</h3>
-              <p className="ai-notes">{result.notes}</p>
-              
-              {userRole === 'medecin' && (
+              <h3>Recommandations automatiques</h3>
+              <ul>{result.advice?.map((item) => <li key={item}>{item}</li>)}</ul>
+              {role === "medecin" && (
                 <div className="doctor-validation">
-                  <label htmlFor="doctor-notes">Conclusion du Praticien (Optionnel)</label>
-                  <textarea id="doctor-notes" placeholder="Ajouter vos observations finales..."></textarea>
-                  
-                  <button className={`btn-large ${result.hasAnomaly ? 'btn-danger' : 'btn-success'}`} style={{width: '100%', marginTop: '1rem'}}>
-                    Valider le Rapport
+                  <label htmlFor="doctor-notes">Conclusion du praticien</label>
+                  <textarea id="doctor-notes" value={doctorNotes} onChange={(e) => setDoctorNotes(e.target.value)} />
+                  <button
+                    className={`btn-large ${hasAnomaly ? "btn-danger" : "btn-success"}`}
+                    onClick={() => dispatch(validateAnalysis({ id, doctorNotes }))}
+                  >
+                    {result.status === "validated" ? "Rapport validé" : "Valider le rapport"}
                   </button>
                 </div>
               )}
+              {role === "patient" && result.status === "validated" && (
+                <div className="doctor-validation">
+                  <h3>Conclusion du praticien</h3>
+                  <p className="ai-notes">
+                    {result.doctorNotes || "Le médecin a validé ce rapport sans ajouter de conclusion."}
+                  </p>
+                  {result.validatedAt && (
+                    <small style={{ color: "var(--color-text-muted)" }}>
+                      Validé le {new Date(result.validatedAt).toLocaleString("fr-FR")}
+                    </small>
+                  )}
+                </div>
+              )}
+              {role === "patient" && result.status !== "validated" && (
+                <div className="doctor-validation">
+                  <h3>Conclusion du praticien</h3>
+                  <p className="ai-notes">
+                    Ce rapport est encore en attente de validation par le médecin.
+                  </p>
+                </div>
+              )}
             </div>
-
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </main>
     </div>
   );

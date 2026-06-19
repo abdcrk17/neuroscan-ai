@@ -2,20 +2,23 @@ import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Brain, Activity, LogOut, Menu } from 'lucide-react';
 import './Header.css';
+import { useDispatch, useSelector } from 'react-redux';
+import { logout } from '../Redux/Users/actions';
 
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
+  const authenticated = useSelector((state) => state.user.authenticated);
   // On vérifie si l'utilisateur est connecté via le localStorage
-  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+  const isAuthenticated = authenticated;
   const userRole = localStorage.getItem('userRole');
 
   // Si on est sur une page avec Sidebar, on masque le logo du Header pour éviter les doublons
   const hasSidebar = ['/dashboard', '/dashboard-client', '/history', '/settings', '/upload'].includes(location.pathname);
 
-  const handleLogout = () => {
-    localStorage.removeItem('isAuthenticated');
-    localStorage.removeItem('userRole');
+  const handleLogout = async () => {
+    await dispatch(logout());
     navigate('/login');
   };
 

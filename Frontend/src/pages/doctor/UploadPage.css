@@ -75,7 +75,8 @@
   color: var(--color-text-main);
 }
 
-.input-group input {
+.input-group input,
+.input-group select {
   padding: 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -84,7 +85,8 @@
   transition: border-color var(--transition-fast);
 }
 
-.input-group input:focus {
+.input-group input:focus,
+.input-group select:focus {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px var(--color-secondary-light);

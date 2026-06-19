@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { restoreSession } from './Redux/Users/actions';
 
 // Import Pages
 import LandingPage from './pages/shared/LandingPage';
@@ -14,6 +16,14 @@ import HistoryPage from './pages/shared/HistoryPage';
 import SettingsPage from './pages/shared/SettingsPage';
 
 function App() {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (localStorage.getItem('isAuthenticated') === 'true') {
+      dispatch(restoreSession());
+    }
+  }, [dispatch]);
+
   return (
     <BrowserRouter>
       <Routes>
@@ -24,7 +34,7 @@ function App() {
         
         {/* Clinical Application Routes (Protected) */}
         <Route path="/upload" element={
-          <ProtectedRoute>
+          <ProtectedRoute role="medecin">
             <UploadPage />
           </ProtectedRoute>
         } />
@@ -36,14 +46,14 @@ function App() {
         
         {/* Staff Dashboard (Protected) */}
         <Route path="/dashboard" element={
-          <ProtectedRoute>
+          <ProtectedRoute role="medecin">
             <Dashboard />
           </ProtectedRoute>
         } />
 
         {/* Client/Patient Dashboard (Protected) */}
         <Route path="/dashboard-client" element={
-          <ProtectedRoute>
+          <ProtectedRoute role="patient">
             <ClientDashboard />
           </ProtectedRoute>
         } />

@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { LayoutDashboard, Users, Clock, Settings, Brain, ChevronLeft, Menu } from 'lucide-react';
+import { LayoutDashboard, Users, Clock, Settings, Brain, Menu } from 'lucide-react';
 import './Sidebar.css';
+import { useSelector } from 'react-redux';
 
 const Sidebar = () => {
   const [isCollapsed, setIsCollapsed] = useState(window.innerWidth <= 768);
+  const user = useSelector((state) => state.user.user);
+  const initials = `${user?.prenom?.[0] || ''}${user?.nom?.[0] || ''}`.toUpperCase() || 'DR';
 
   useEffect(() => {
     const handleToggle = () => setIsCollapsed(prev => !prev);
@@ -45,7 +48,7 @@ const Sidebar = () => {
           className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}
         >
           <Users size={20} />
-          <span>Nouveau Patient</span>
+          <span>Nouvelle Analyse</span>
         </NavLink>
 
         <NavLink 
@@ -69,11 +72,11 @@ const Sidebar = () => {
       
       <div className="sidebar-footer">
         <div className="user-info">
-          <div className="user-avatar">Dr.</div>
+          <div className="user-avatar">{initials}</div>
           {!isCollapsed && (
             <div className="user-details">
-              <span className="user-name">Dr. Dupont</span>
-              <span className="user-role">Neurologue</span>
+              <span className="user-name">Dr. {user?.prenom} {user?.nom}</span>
+              <span className="user-role">{user?.specialite || 'Médecin'}</span>
             </div>
           )}
         </div>

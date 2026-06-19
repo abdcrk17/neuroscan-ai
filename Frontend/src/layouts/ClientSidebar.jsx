@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { LayoutDashboard, Brain, Settings, FileText, ChevronLeft, Menu } from 'lucide-react';
+import { LayoutDashboard, Brain, Settings, FileText, Menu } from 'lucide-react';
 import './ClientSidebar.css';
+import { useSelector } from 'react-redux';
 
 const ClientSidebar = () => {
   const [isCollapsed, setIsCollapsed] = useState(window.innerWidth <= 768);
+  const user = useSelector((state) => state.user.user);
+  const initials = `${user?.prenom?.[0] || ''}${user?.nom?.[0] || ''}`.toUpperCase() || 'PT';
 
   useEffect(() => {
     const handleToggle = () => setIsCollapsed(prev => !prev);
@@ -61,10 +64,10 @@ const ClientSidebar = () => {
       
       <div className="sidebar-footer">
         <div className="user-info">
-          <div className="user-avatar-client">JD</div>
+          <div className="user-avatar-client">{initials}</div>
           {!isCollapsed && (
             <div className="user-details">
-              <span className="user-name">Jean Dupont</span>
+              <span className="user-name">{user?.prenom} {user?.nom}</span>
               <span className="user-role">Patient</span>
             </div>
           )}

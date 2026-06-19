@@ -1,174 +1,178 @@
-import React, { useState } from 'react';
-import { User, Lock, Bell, Shield } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import Sidebar from '../../layouts/Sidebar';
-import ClientSidebar from '../../layouts/ClientSidebar';
-import Header from '../../layouts/Header';
-import '../../styles/dashboard.css';
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Bell, Lock, User } from "lucide-react";
+import { updatePassword, updatePreferences, updateProfile } from "../../Redux/Users/actions";
+import Sidebar from "../../layouts/Sidebar";
+import ClientSidebar from "../../layouts/ClientSidebar";
+import Header from "../../layouts/Header";
+import "../../styles/dashboard.css";
+
+const fieldStyle = {
+  width: "100%",
+  padding: "0.75rem",
+  borderRadius: "var(--radius-md)",
+  border: "1px solid var(--color-border)",
+};
 
 const SettingsPage = () => {
-  const userRole = localStorage.getItem('userRole'); // 'medecin' ou 'patient'
-  
-  const [activeTab, setActiveTab] = useState('profile');
-  const [isSaved, setIsSaved] = useState(false);
+  const dispatch = useDispatch();
+  const { user, loading, error } = useSelector((state) => state.user);
+  const role = user?.role || localStorage.getItem("userRole");
+  const [tab, setTab] = useState("profile");
+  const [message, setMessage] = useState("");
+  const [profile, setProfile] = useState({});
+  const [passwords, setPasswords] = useState({
+    currentPassword: "", newPassword: "", confirmPassword: "",
+  });
+  const [preferences, setPreferences] = useState({
+    analysisResults: true, systemUpdates: false,
+  });
 
-  const handleSave = (e) => {
-    e.preventDefault();
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 3000);
+  useEffect(() => {
+    if (!user) return;
+    setProfile({
+      prenom: user.prenom || "", nom: user.nom || "", email: user.email || "",
+      specialite: user.specialite || "", nbrOrdre: user.nbrOrdre || "",
+      cin: user.cin || "", datenaiss: user.datenaiss || "", age: user.age || "",
+    });
+    setPreferences({
+      analysisResults: user.notifications?.analysisResults ?? true,
+      systemUpdates: user.notifications?.systemUpdates ?? false,
+    });
+  }, [user]);
+
+  const submitProfile = async (event) => {
+    event.preventDefault();
+    setMessage("");
+    const result = await dispatch(updateProfile(profile));
+    if (result.meta.requestStatus === "fulfilled") setMessage("Profil mis à jour.");
   };
+
+  const submitPassword = async (event) => {
+    event.preventDefault();
+    setMessage("");
+    if (passwords.newPassword !== passwords.confirmPassword) {
+      setMessage("Les nouveaux mots de passe ne correspondent pas.");
+      return;
+    }
+    const result = await dispatch(updatePassword({
+      currentPassword: passwords.currentPassword,
+      newPassword: passwords.newPassword,
+    }));
+    if (result.meta.requestStatus === "fulfilled") {
+      setMessage("Mot de passe mis à jour.");
+      setPasswords({ currentPassword: "", newPassword: "", confirmPassword: "" });
+    }
+  };
+
+  const submitPreferences = async (event) => {
+    event.preventDefault();
+    setMessage("");
+    const result = await dispatch(updatePreferences(preferences));
+    if (result.meta.requestStatus === "fulfilled") setMessage("Préférences enregistrées.");
+  };
+
+  const profileInput = (name, label, type = "text", placeholder = "") => (
+    <div style={{ marginBottom: "1.25rem" }}>
+      <label htmlFor={name} style={{ display: "block", marginBottom: "0.5rem", fontWeight: 500 }}>{label}</label>
+      <input id={name} type={type} value={profile[name] ?? ""} placeholder={placeholder}
+        onChange={(event) => setProfile({ ...profile, [name]: event.target.value })}
+        style={fieldStyle} required={["prenom", "nom", "email"].includes(name)} />
+    </div>
+  );
+
+  const tabButton = (name, label, Icon) => (
+    <button type="button" onClick={() => { setTab(name); setMessage(""); }}
+      style={{
+        display: "flex", gap: "0.75rem", alignItems: "center", width: "100%",
+        padding: "0.75rem 1rem", borderRadius: "var(--radius-sm)",
+        background: tab === name ? "rgba(14,165,233,.1)" : "transparent",
+        color: tab === name ? "var(--color-primary)" : "inherit", fontWeight: 600,
+      }}>
+      <Icon size={18} /> {label}
+    </button>
+  );
 
   return (
     <div className="dashboard-layout">
-      {userRole === 'medecin' ? <Sidebar /> : <ClientSidebar />}
-      
+      {role === "medecin" ? <Sidebar /> : <ClientSidebar />}
       <main className="dashboard-main">
         <Header />
-        
-        <div className="page-container animate-fade-in" style={{ padding: '2rem', maxWidth: '900px' }}>
-          <h1 style={{ fontSize: '1.8rem', color: 'var(--color-text-main)', marginBottom: '0.5rem' }}>Paramètres du Compte</h1>
-          <p style={{ color: 'var(--color-text-muted)', marginBottom: '2rem' }}>
-            Gérez vos informations personnelles et vos préférences de sécurité.
+        <div className="page-container" style={{ padding: "2rem", maxWidth: 950 }}>
+          <h1>Paramètres du compte</h1>
+          <p style={{ color: "var(--color-text-muted)", marginBottom: "2rem" }}>
+            Vos modifications sont enregistrées dans votre compte.
           </p>
-
-          <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
-            {/* Sidebar des Paramètres */}
-            <div style={{ width: '250px' }}>
-              <div className="card" style={{ padding: '0.5rem' }}>
-                <button 
-                  onClick={() => setActiveTab('profile')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%', padding: '0.75rem 1rem', borderRadius: 'var(--radius-sm)', textAlign: 'left', backgroundColor: activeTab === 'profile' ? 'rgba(14,165,233,0.1)' : 'transparent', color: activeTab === 'profile' ? 'var(--color-primary)' : 'var(--color-text-main)', fontWeight: 600, transition: 'all 0.2s' }}
-                >
-                  <User size={18} /> Mon Profil
-                </button>
-                <button 
-                  onClick={() => setActiveTab('security')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%', padding: '0.75rem 1rem', borderRadius: 'var(--radius-sm)', textAlign: 'left', backgroundColor: activeTab === 'security' ? 'rgba(14,165,233,0.1)' : 'transparent', color: activeTab === 'security' ? 'var(--color-primary)' : 'var(--color-text-main)', fontWeight: 600, transition: 'all 0.2s' }}
-                >
-                  <Lock size={18} /> Sécurité
-                </button>
-                <button 
-                  onClick={() => setActiveTab('notifications')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%', padding: '0.75rem 1rem', borderRadius: 'var(--radius-sm)', textAlign: 'left', backgroundColor: activeTab === 'notifications' ? 'rgba(14,165,233,0.1)' : 'transparent', color: activeTab === 'notifications' ? 'var(--color-primary)' : 'var(--color-text-main)', fontWeight: 600, transition: 'all 0.2s' }}
-                >
-                  <Bell size={18} /> Notifications
-                </button>
-              </div>
+          <div style={{ display: "flex", gap: "2rem", flexWrap: "wrap" }}>
+            <div className="card" style={{ width: 240, padding: "0.5rem", alignSelf: "flex-start" }}>
+              {tabButton("profile", "Mon profil", User)}
+              {tabButton("security", "Sécurité", Lock)}
+              {tabButton("notifications", "Notifications", Bell)}
             </div>
+            <div className="card" style={{ padding: "2rem", flex: 1, minWidth: 320 }}>
+              {error && <div className="login-error">{error}</div>}
+              {message && <p style={{ color: message.includes("correspondent") ? "var(--color-danger)" : "var(--color-success)", marginBottom: "1rem" }}>{message}</p>}
 
-            {/* Contenu des Paramètres */}
-            <div style={{ flex: 1 }}>
-              <div className="card" style={{ padding: '2rem', minHeight: '500px' }}>
-                
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeTab}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.15 }}
-                  >
-                    {activeTab === 'profile' && (
-                      <form onSubmit={handleSave}>
-                        <h2 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><User size={20} color="var(--color-primary)"/> Informations Personnelles</h2>
-                        
-                        <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
-                          <div style={{ flex: 1 }}>
-                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500, fontSize: '0.9rem' }}>Prénom</label>
-                            <input type="text" defaultValue={userRole === 'medecin' ? "Jean" : "Alex"} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} />
-                          </div>
-                          <div style={{ flex: 1 }}>
-                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500, fontSize: '0.9rem' }}>Nom</label>
-                            <input type="text" defaultValue="Dupont" style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} />
-                          </div>
-                        </div>
+              {tab === "profile" && (
+                <form onSubmit={submitProfile}>
+                  <h2 style={{ marginBottom: "1.5rem" }}><User size={20} /> Informations personnelles</h2>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                    {profileInput("prenom", "Prénom", "text", "Ex. Youssef")}
+                    {profileInput("nom", "Nom", "text", "Ex. Khaddi")}
+                  </div>
+                  {profileInput("email", "Adresse email", "email", "nom@exemple.com")}
+                  {role === "medecin" ? (
+                    <>
+                      {profileInput("specialite", "Spécialité", "text", "Ex. Neurologie")}
+                      {profileInput("nbrOrdre", "Numéro d'ordre", "text", "Ex. MED-12345")}
+                    </>
+                  ) : (
+                    <>
+                      {profileInput("cin", "CIN", "text", "Ex. AB123456")}
+                      {profileInput("datenaiss", "Date de naissance", "date")}
+                    </>
+                  )}
+                  <button className="btn-primary" disabled={loading}>{loading ? "Enregistrement..." : "Enregistrer le profil"}</button>
+                </form>
+              )}
 
-                        <div style={{ marginBottom: '1.5rem' }}>
-                          <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500, fontSize: '0.9rem' }}>Adresse Email</label>
-                          <input type="email" defaultValue={userRole === 'medecin' ? "dr.dupont@hopital.fr" : "alex.dupont@email.com"} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} />
-                        </div>
+              {tab === "security" && (
+                <form onSubmit={submitPassword}>
+                  <h2 style={{ marginBottom: "1.5rem" }}><Lock size={20} /> Changer le mot de passe</h2>
+                  {[
+                    ["currentPassword", "Mot de passe actuel", "Votre mot de passe actuel"],
+                    ["newPassword", "Nouveau mot de passe", "8 caractères minimum"],
+                    ["confirmPassword", "Confirmer le mot de passe", "Répétez le nouveau mot de passe"],
+                  ].map(([name, label, placeholder]) => (
+                    <div key={name} style={{ marginBottom: "1.25rem" }}>
+                      <label htmlFor={name} style={{ display: "block", marginBottom: "0.5rem" }}>{label}</label>
+                      <input id={name} type="password" value={passwords[name]} placeholder={placeholder}
+                        onChange={(event) => setPasswords({ ...passwords, [name]: event.target.value })}
+                        style={fieldStyle} required minLength={name === "currentPassword" ? undefined : 8} />
+                    </div>
+                  ))}
+                  <button className="btn-primary" disabled={loading}>Mettre à jour le mot de passe</button>
+                </form>
+              )}
 
-                        {userRole === 'medecin' && (
-                          <div style={{ marginBottom: '1.5rem' }}>
-                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500, fontSize: '0.9rem' }}>Spécialité / Département</label>
-                            <input type="text" defaultValue="Neurologie" style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} />
-                          </div>
-                        )}
-
-                        <div style={{ marginTop: '2rem', borderTop: '1px solid var(--color-border)', paddingTop: '1.5rem', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '1rem' }}>
-                          {isSaved && <span style={{ color: 'var(--color-success)', fontWeight: 500 }}>Modifications enregistrées !</span>}
-                          <button type="submit" className="btn-primary">Enregistrer les modifications</button>
-                        </div>
-                      </form>
-                    )}
-
-                    {activeTab === 'security' && (
-                      <form onSubmit={handleSave}>
-                        <h2 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Lock size={20} color="var(--color-primary)"/> Changer de Mot de passe</h2>
-                        
-                        <div style={{ marginBottom: '1.5rem' }}>
-                          <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500, fontSize: '0.9rem' }}>Mot de passe actuel</label>
-                          <input type="password" style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} />
-                        </div>
-
-                        <div style={{ marginBottom: '1.5rem' }}>
-                          <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500, fontSize: '0.9rem' }}>Nouveau mot de passe</label>
-                          <input type="password" style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} />
-                        </div>
-
-                        <div style={{ marginBottom: '1.5rem' }}>
-                          <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500, fontSize: '0.9rem' }}>Confirmer le nouveau mot de passe</label>
-                          <input type="password" style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }} />
-                        </div>
-
-                        <div style={{ marginTop: '2rem', borderTop: '1px solid var(--color-border)', paddingTop: '1.5rem', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '1rem' }}>
-                          {isSaved && <span style={{ color: 'var(--color-success)', fontWeight: 500 }}>Mot de passe mis à jour !</span>}
-                          <button type="submit" className="btn-primary">Mettre à jour la sécurité</button>
-                        </div>
-                      </form>
-                    )}
-
-                    {activeTab === 'notifications' && (
-                      <form onSubmit={handleSave}>
-                        <h2 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Bell size={20} color="var(--color-primary)"/> Préférences de Notifications</h2>
-                        
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 0', borderBottom: '1px solid var(--color-border)' }}>
-                          <div>
-                            <h4 style={{ fontWeight: 600, marginBottom: '0.25rem' }}>Résultats d'Analyses</h4>
-                            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>Être alerté lorsqu'une IA a terminé son rapport.</p>
-                          </div>
-                          <label style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px' }}>
-                            <input type="checkbox" defaultChecked style={{ opacity: 0, width: 0, height: 0 }} />
-                            <span style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'var(--color-primary)', borderRadius: '34px', transition: '.4s' }}></span>
-                            <span style={{ position: 'absolute', content: '""', height: '16px', width: '16px', left: '30px', bottom: '4px', backgroundColor: 'white', borderRadius: '50%', transition: '.4s' }}></span>
-                          </label>
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 0' }}>
-                          <div>
-                            <h4 style={{ fontWeight: 600, marginBottom: '0.25rem' }}>Mises à jour Système</h4>
-                            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>Recevoir les nouveautés de l'algorithme Neuroscan.</p>
-                          </div>
-                          <label style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px' }}>
-                            <input type="checkbox" style={{ opacity: 0, width: 0, height: 0 }} />
-                            <span style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'var(--color-border)', borderRadius: '34px', transition: '.4s' }}></span>
-                            <span style={{ position: 'absolute', content: '""', height: '16px', width: '16px', left: '4px', bottom: '4px', backgroundColor: 'white', borderRadius: '50%', transition: '.4s' }}></span>
-                          </label>
-                        </div>
-
-                        <div style={{ marginTop: '2rem', borderTop: '1px solid var(--color-border)', paddingTop: '1.5rem', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '1rem' }}>
-                          {isSaved && <span style={{ color: 'var(--color-success)', fontWeight: 500 }}>Préférences enregistrées !</span>}
-                          <button type="submit" className="btn-primary">Enregistrer les préférences</button>
-                        </div>
-                      </form>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-
-              </div>
+              {tab === "notifications" && (
+                <form onSubmit={submitPreferences}>
+                  <h2 style={{ marginBottom: "1.5rem" }}><Bell size={20} /> Préférences</h2>
+                  {[
+                    ["analysisResults", "Résultats d'analyses", "Recevoir une alerte lorsqu'un résultat est disponible."],
+                    ["systemUpdates", "Mises à jour système", "Recevoir les nouveautés de Neuroscan AI."],
+                  ].map(([name, label, description]) => (
+                    <label key={name} style={{ display: "flex", justifyContent: "space-between", gap: "1rem", padding: "1rem 0", borderBottom: "1px solid var(--color-border)" }}>
+                      <span><strong>{label}</strong><small style={{ display: "block", color: "var(--color-text-muted)" }}>{description}</small></span>
+                      <input type="checkbox" checked={preferences[name]}
+                        onChange={(event) => setPreferences({ ...preferences, [name]: event.target.checked })} />
+                    </label>
+                  ))}
+                  <button className="btn-primary" style={{ marginTop: "1.5rem" }} disabled={loading}>Enregistrer les préférences</button>
+                </form>
+              )}
             </div>
           </div>
-
         </div>
       </main>
     </div>
