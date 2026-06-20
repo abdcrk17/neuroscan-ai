@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, Download, ShieldAlert, ShieldCheck } from "lucide-react";
+import { motion } from "framer-motion";
 import axios from "axios";
 import { API, fetchAnalysis, validateAnalysis } from "../../Redux/Analyses/actions";
 import Header from "../../layouts/Header";
@@ -12,6 +13,24 @@ const labels = {
   meningioma: "Méningiome",
   notumor: "Aucune tumeur détectée",
   pituitary: "Tumeur hypophysaire",
+};
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.15 },
+  },
+};
+
+const leftColumnVariants = {
+  hidden: { x: -30, opacity: 0 },
+  visible: { x: 0, opacity: 1, transition: { type: "spring", stiffness: 300, damping: 24 } },
+};
+
+const rightColumnVariants = {
+  hidden: { x: 30, opacity: 0 },
+  visible: { x: 0, opacity: 1, transition: { type: "spring", stiffness: 300, damping: 24 } },
 };
 
 const ResultsPage = () => {
@@ -86,11 +105,20 @@ const ResultsPage = () => {
           </div>
         </div>
         {exportError && <div className="login-error">{exportError}</div>}
-        <div className="results-content">
-          <div className="mri-viewer card">
+        
+        <motion.div 
+          className="results-content"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          <motion.div variants={leftColumnVariants} className="mri-viewer card">
             <div className="viewer-header"><h3>Image source</h3></div>
             <div className="mri-image-container">
-              <img
+              <motion.img
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2, duration: 0.5 }}
                 src={`${API}/api/analyses/${result._id}/image`}
                 alt="IRM analysée"
                 style={{ width: "100%", maxHeight: 520, objectFit: "contain" }}
@@ -100,32 +128,46 @@ const ResultsPage = () => {
               <div className="summary-item"><span className="label">Patient</span><span className="value">{result.patientName || result.patientId}</span></div>
               <div className="summary-item"><span className="label">Date</span><span className="value">{createdAt}</span></div>
             </div>
-          </div>
-          <div className="ai-report-container">
+          </motion.div>
+          
+          <motion.div variants={rightColumnVariants} className="ai-report-container">
             <div className={`status-banner card ${hasAnomaly ? "danger" : "success"}`}>
               <div className="status-icon">{hasAnomaly ? <ShieldAlert size={36} /> : <ShieldCheck size={36} />}</div>
               <div className="status-info"><h2>{hasAnomaly ? "Anomalie détectée" : "Aucune tumeur détectée"}</h2><p>Classification assistée par IA</p></div>
             </div>
+            
             <div className="metrics-card card">
               <div className="metric-row"><div className="metric-label">Confiance IA</div><strong>{Number(result.confidence).toFixed(2)}%</strong></div>
-              <div className="confidence-bar-bg"><div className={`confidence-bar-fill ${hasAnomaly ? "bg-danger" : "bg-success"}`} style={{ width: `${result.confidence}%` }} /></div>
+              <div className="confidence-bar-bg">
+                <motion.div 
+                  className={`confidence-bar-fill ${hasAnomaly ? "bg-danger" : "bg-success"}`} 
+                  initial={{ width: 0 }}
+                  animate={{ width: `${result.confidence}%` }}
+                  transition={{ duration: 1, delay: 0.3, ease: "easeOut" }}
+                />
+              </div>
               <div className="anomaly-details"><h4>Classification</h4><p className="anomaly-type">{labels[result.className] || result.className}</p></div>
             </div>
+            
             <div className="notes-card card">
               <h3>Recommandations automatiques</h3>
               <ul>{result.advice?.map((item) => <li key={item}>{item}</li>)}</ul>
+              
               {role === "medecin" && (
                 <div className="doctor-validation">
                   <label htmlFor="doctor-notes">Conclusion du praticien</label>
                   <textarea id="doctor-notes" value={doctorNotes} onChange={(e) => setDoctorNotes(e.target.value)} />
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                     className={`btn-large ${hasAnomaly ? "btn-danger" : "btn-success"}`}
                     onClick={() => dispatch(validateAnalysis({ id, doctorNotes }))}
                   >
                     {result.status === "validated" ? "Rapport validé" : "Valider le rapport"}
-                  </button>
+                  </motion.button>
                 </div>
               )}
+              
               {role === "patient" && result.status === "validated" && (
                 <div className="doctor-validation">
                   <h3>Conclusion du praticien</h3>
@@ -139,6 +181,7 @@ const ResultsPage = () => {
                   )}
                 </div>
               )}
+              
               {role === "patient" && result.status !== "validated" && (
                 <div className="doctor-validation">
                   <h3>Conclusion du praticien</h3>
@@ -148,8 +191,8 @@ const ResultsPage = () => {
                 </div>
               )}
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </main>
     </div>
   );

@@ -13,8 +13,10 @@
   align-items: center;
   gap: 1.5rem;
   padding: 1.5rem 2rem;
-  background-color: var(--color-secondary-light);
-  border: 1px solid #bae6fd;
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+  border: 1px solid #7dd3fc;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 15px -3px rgba(14, 165, 233, 0.2);
 }
 
 .alert-icon {
@@ -22,20 +24,122 @@
   padding: 1rem;
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-sm);
+  color: #0284c7;
 }
 
 .alert-text h4 {
-  color: var(--color-text-main);
+  color: #0369a1;
   font-size: 1.125rem;
   margin-bottom: 0.25rem;
 }
 
 .alert-text p {
-  color: var(--color-text-muted);
+  color: #0c4a6e;
   font-size: 0.95rem;
 }
 
 .badge-warning {
   background-color: #fef3c7;
   color: #92400e;
+}
+
+/* Nouvelles structures en grille */
+.client-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 1024px) {
+  .client-dashboard-grid {
+    grid-template-columns: 320px 1fr;
+    align-items: start;
+  }
+}
+
+.left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Carte de profil */
+.profile-card {
+  padding: 2rem;
+  background: white;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
+}
+
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+.profile-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.profile-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.profile-val {
+  font-size: 1rem;
+  color: var(--color-text-main);
+  font-weight: 500;
+}
+
+/* Surcharges et compléments pour la page Client */
+.patient-alert-card {
+  border-radius: var(--radius-lg);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge.validated {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.pending {
+  background-color: #fef9c3;
+  color: #854d0e;
 }
