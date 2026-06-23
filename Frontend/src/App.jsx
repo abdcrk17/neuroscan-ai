@@ -14,6 +14,7 @@ import ProtectedRoute from './layouts/ProtectedRoute';
 import SignupPage from './pages/auth/SignupPage';
 import HistoryPage from './pages/shared/HistoryPage';
 import SettingsPage from './pages/shared/SettingsPage';
+import ClassesPage from './pages/doctor/ClassesPage';
 
 function App() {
   const dispatch = useDispatch();
@@ -36,6 +37,11 @@ function App() {
         <Route path="/upload" element={
           <ProtectedRoute role="medecin">
             <UploadPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/classes" element={
+          <ProtectedRoute role="medecin">
+            <ClassesPage />
           </ProtectedRoute>
         } />
         <Route path="/results/:id" element={

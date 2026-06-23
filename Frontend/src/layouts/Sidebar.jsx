@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { LayoutDashboard, Users, Clock, Settings, Brain, Menu } from 'lucide-react';
+import { LayoutDashboard, Users, Clock, Settings, Brain, Menu, FolderOpen } from 'lucide-react';
 import './Sidebar.css';
 import { useSelector } from 'react-redux';
 
@@ -49,6 +49,14 @@ const Sidebar = () => {
         >
           <Users size={20} />
           <span>Nouvelle Analyse</span>
+        </NavLink>
+
+        <NavLink 
+          to="/classes" 
+          className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}
+        >
+          <FolderOpen size={20} />
+          <span>Registre Clinique</span>
         </NavLink>
 
         <NavLink 

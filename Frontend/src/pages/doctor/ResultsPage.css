@@ -336,10 +336,28 @@
   padding: 1rem;
   border-radius: var(--radius-md);
   font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
 .btn-danger:hover {
   background-color: #b91c1c;
+}
+
+.btn-success {
+  background-color: var(--color-success);
+  color: white;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-success:hover {
+  background-color: #15803d;
 }
 
 @media (max-width: 1024px) {

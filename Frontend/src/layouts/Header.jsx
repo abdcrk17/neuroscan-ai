@@ -15,7 +15,7 @@ const Header = () => {
   const userRole = localStorage.getItem('userRole');
 
   // Si on est sur une page avec Sidebar, on masque le logo du Header pour éviter les doublons
-  const hasSidebar = ['/dashboard', '/dashboard-client', '/history', '/settings', '/upload'].includes(location.pathname);
+  const hasSidebar = ['/dashboard', '/dashboard-client', '/history', '/settings', '/upload', '/classes'].includes(location.pathname);
 
   const handleLogout = async () => {
     await dispatch(logout());

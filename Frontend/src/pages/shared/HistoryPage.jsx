@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { FileText, Search, Trash2, CheckCircle2, Clock } from "lucide-react";
+import { FileText, Search, Trash2, CheckCircle2, Clock, Filter } from "lucide-react";
 import { motion } from "framer-motion";
 import { deleteAnalysis, fetchAnalyses } from "../../Redux/Analyses/actions";
 import Sidebar from "../../layouts/Sidebar";
@@ -35,20 +35,39 @@ const HistoryPage = () => {
   const role = localStorage.getItem("userRole");
   const { items, loading, error } = useSelector((state) => state.analyses);
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("date-desc");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [filterClass, setFilterClass] = useState("all");
 
   useEffect(() => {
     dispatch(fetchAnalyses());
   }, [dispatch]);
 
-  const filtered = useMemo(
-    () =>
-      items.filter((item) =>
-        `${item.patientName || ""} ${item.patientId} ${item.className} ${item._id}`
-          .toLowerCase()
-          .includes(search.toLowerCase()),
-      ),
-    [items, search],
-  );
+  const filteredAndSorted = useMemo(() => {
+    let result = items.filter((item) =>
+      `${item.patientName || ""} ${item.patientId} ${item.className} ${item._id}`
+        .toLowerCase()
+        .includes(search.toLowerCase())
+    );
+
+    if (filterStatus !== "all") {
+      result = result.filter(item => item.status === filterStatus);
+    }
+    
+    if (filterClass !== "all") {
+      result = result.filter(item => item.className === filterClass);
+    }
+
+    result.sort((a, b) => {
+      if (sortBy === "date-desc") return new Date(b.createdAt) - new Date(a.createdAt);
+      if (sortBy === "date-asc") return new Date(a.createdAt) - new Date(b.createdAt);
+      if (sortBy === "conf-desc") return b.confidence - a.confidence;
+      if (sortBy === "conf-asc") return a.confidence - b.confidence;
+      return 0;
+    });
+
+    return result;
+  }, [items, search, filterStatus, filterClass, sortBy]);
 
   return (
     <div className="dashboard-layout">
@@ -64,8 +83,8 @@ const HistoryPage = () => {
         >
           <motion.div variants={itemVariants} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem" }}>
             <div>
-              <p style={{ color: "var(--color-text-muted)" }}>{new Date().toLocaleDateString("fr-FR")}</p>
-              <h1 style={{ fontSize: "1.75rem", margin: 0 }}>{role === "medecin" ? "Historique des Analyses" : "Mes examens"}</h1>
+              <p style={{ color: "var(--color-text-muted)", fontWeight: 500 }}>{new Date().toLocaleDateString("fr-FR", { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+              <h1 style={{ fontSize: "1.75rem", margin: 0, color: "var(--color-secondary)" }}>{role === "medecin" ? "Historique des Analyses" : "Mes examens"}</h1>
             </div>
             {role === "medecin" && (
               <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="btn-primary" onClick={() => navigate("/upload")}>
@@ -74,10 +93,32 @@ const HistoryPage = () => {
             )}
           </motion.div>
           
-          <motion.div variants={itemVariants} className="card" style={{ padding: "1.5rem", marginBottom: "1.5rem" }}>
-            <div className="input-with-icon">
+          <motion.div variants={itemVariants} className="card" style={{ padding: "1.5rem", marginBottom: "1.5rem", display: "flex", flexWrap: "wrap", gap: "1rem", alignItems: "center" }}>
+            <div className="input-with-icon" style={{ flex: "1 1 300px" }}>
               <Search size={18} className="input-icon" />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher par patient, classe ou référence ID..." style={{ width: "100%", padding: "0.75rem 2.5rem" }} />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher par patient, classe ou référence ID..." style={{ width: "100%", padding: "0.75rem 2.5rem", borderRadius: "var(--radius-md)", border: "1px solid var(--color-border)" }} />
+            </div>
+            
+            <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
+              <Filter size={18} color="var(--color-text-muted)" />
+              <select style={{ padding: "0.75rem", borderRadius: "var(--radius-md)", border: "1px solid var(--color-border)", background: "white", color: "var(--color-text-main)", cursor: "pointer", fontWeight: 500 }} value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+                <option value="all">Tous les statuts</option>
+                <option value="validated">Validés</option>
+                <option value="analysed">À valider</option>
+              </select>
+              <select style={{ padding: "0.75rem", borderRadius: "var(--radius-md)", border: "1px solid var(--color-border)", background: "white", color: "var(--color-text-main)", cursor: "pointer", fontWeight: 500 }} value={filterClass} onChange={e => setFilterClass(e.target.value)}>
+                <option value="all">Toutes les tumeurs</option>
+                <option value="glioma">Gliome</option>
+                <option value="meningioma">Méningiome</option>
+                <option value="pituitary">Hypophyse</option>
+                <option value="notumor">Aucune tumeur</option>
+              </select>
+              <select style={{ padding: "0.75rem", borderRadius: "var(--radius-md)", border: "1px solid var(--color-border)", background: "white", color: "var(--color-text-main)", cursor: "pointer", fontWeight: 500 }} value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                <option value="date-desc">Plus récents</option>
+                <option value="date-asc">Plus anciens</option>
+                <option value="conf-desc">Confiance (+)</option>
+                <option value="conf-asc">Confiance (-)</option>
+              </select>
             </div>
           </motion.div>
           
@@ -85,22 +126,22 @@ const HistoryPage = () => {
           
           <motion.div variants={itemVariants} className="card" style={{ overflowX: "auto", padding: 0 }}>
             <div className="saas-card-header" style={{ padding: "1.5rem" }}>
-              <h3>Base de données</h3>
+              <h3>Base de données ({filteredAndSorted.length})</h3>
             </div>
             <table className="data-table">
               <thead><tr><th>Patient / ID</th><th>Date</th><th>Résultat IA</th><th>Confiance</th><th>Statut</th><th>Actions</th></tr></thead>
               <motion.tbody variants={containerVariants} initial="hidden" animate="visible">
-                {filtered.map((item) => (
+                {filteredAndSorted.map((item) => (
                   <motion.tr variants={itemVariants} key={item._id}>
                     <td style={{ fontWeight: 500, color: "var(--color-secondary)" }}>{item.patientName || item.patientId}</td>
-                    <td>{new Date(item.createdAt).toLocaleDateString("fr-FR")}</td>
-                    <td><span style={{ background: "var(--color-background)", padding: "0.25rem 0.5rem", borderRadius: "0.25rem", border: "1px solid var(--color-border)", fontSize: "0.85rem" }}>{classLabels[item.className] || item.className}</span></td>
+                    <td>{new Date(item.createdAt).toLocaleDateString("fr-FR", { day: '2-digit', month: 'short', year: 'numeric' })}</td>
+                    <td><span style={{ background: "var(--color-background)", padding: "0.35rem 0.65rem", borderRadius: "var(--radius-full)", border: "1px solid var(--color-border)", fontSize: "0.85rem", fontWeight: 600 }}>{classLabels[item.className] || item.className}</span></td>
                     <td><strong>{Number(item.confidence).toFixed(2)}%</strong></td>
                     <td>
                       {item.status === "validated" ? (
-                        <span className="status-badge validated"><CheckCircle2 size={16} /> Validé</span>
+                        <span className="status-badge validated" style={{ background: "rgba(34, 197, 94, 0.1)", color: "#16a34a", border: "1px solid rgba(34, 197, 94, 0.2)", padding: "0.35rem 0.85rem" }}><CheckCircle2 size={16} /> Validé</span>
                       ) : (
-                        <span className="status-badge pending"><Clock size={16} /> À valider</span>
+                        <span className="status-badge pending" style={{ background: "rgba(234, 179, 8, 0.1)", color: "#ca8a04", border: "1px solid rgba(234, 179, 8, 0.2)", padding: "0.35rem 0.85rem" }}><Clock size={16} /> À valider</span>
                       )}
                     </td>
                     <td style={{ display: "flex", gap: "0.5rem" }}>
@@ -117,7 +158,7 @@ const HistoryPage = () => {
                 ))}
               </motion.tbody>
             </table>
-            {!loading && filtered.length === 0 && <div style={{ padding: "4rem", textAlign: "center", color: "var(--color-text-muted)" }}>Aucune analyse trouvée avec ces critères.</div>}
+            {!loading && filteredAndSorted.length === 0 && <div style={{ padding: "4rem", textAlign: "center", color: "var(--color-text-muted)" }}>Aucune analyse trouvée avec ces critères.</div>}
             {loading && <div style={{ padding: "4rem", textAlign: "center", color: "var(--color-text-muted)" }}>Chargement des données...</div>}
           </motion.div>
         </motion.div>
