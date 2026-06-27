@@ -149,9 +149,65 @@ def create_report(payload, output_path):
     ]))
     story.extend([result_box, Spacer(1, 12)])
 
-    image_path = Path(payload.get("imagePath", ""))
+    binary_detection = payload.get("binaryDetection") or {}
+    if binary_detection:
+        binary_detected = bool(binary_detection.get("tumor_detected"))
+        binary_confidence = float(binary_detection.get("confidence") or 0)
+        confirmation = (
+            "Tumeur detectee" if binary_detected else "Aucune tumeur detectee"
+        )
+        story.extend([
+            Paragraph("Double verification IA", styles["Section"]),
+            Paragraph(
+                f"{confirmation} - confiance: <b>{binary_confidence:.2f}%</b>",
+                styles["BodyText"],
+            ),
+            Spacer(1, 7),
+        ])
+
+    measurement = payload.get("measurement") or {}
+    if measurement.get("status") == "estimated":
+        story.extend([
+            Paragraph("Estimation NeuroScan", styles["Section"]),
+            Table(
+                [
+                    ["Aire estimee", f"{float(measurement.get('tumor_area_mm2') or 0):.2f} mm2"],
+                    ["Ratio zone/cerveau", f"{float(measurement.get('ratio_percent') or 0):.2f}%"],
+                ],
+                colWidths=[55 * mm, 118 * mm],
+                style=TableStyle([
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F1F5F9")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]),
+            ),
+            Paragraph(
+                "Estimation NeuroScan de la zone suspecte avec un espacement pixel "
+                "suppose. Cette mesure reste indicative et ne constitue pas une "
+                "segmentation medicale validee.",
+                styles["BodyMuted"],
+            ),
+            Spacer(1, 8),
+        ])
+
+    annotated_path = Path(payload.get("annotatedImagePath") or "")
+    image_path = (
+        annotated_path
+        if annotated_path.is_file()
+        else Path(payload.get("imagePath") or "")
+    )
     if image_path.is_file():
-        story.append(Paragraph("Image source", styles["Section"]))
+        story.append(
+            Paragraph(
+                "Visualisation NeuroScan"
+                if annotated_path.is_file()
+                else "Image source",
+                styles["Section"],
+            )
+        )
         image = Image(str(image_path))
         image._restrictSize(165 * mm, 112 * mm)
         image.hAlign = "CENTER"
@@ -233,4 +289,4 @@ if __name__ == "__main__":
         raise SystemExit("Usage: generate_report.py payload.json output.pdf")
     payload_path = Path(sys.argv[1])
     output_path = Path(sys.argv[2])
-    create_report(json.loads(payload_path.read_text(encoding="utf-8")), output_path)
+    create_report(json.loads(payload_path.read_text(encoding="utf-8-sig")), output_path)

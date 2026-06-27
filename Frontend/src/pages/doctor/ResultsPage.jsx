@@ -42,6 +42,7 @@ const ResultsPage = () => {
   const [doctorNotes, setDoctorNotes] = useState("");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
+  const [imageView, setImageView] = useState("source");
 
   useEffect(() => {
     dispatch(fetchAnalysis(id));
@@ -56,6 +57,11 @@ const ResultsPage = () => {
   if (!result) return null;
 
   const hasAnomaly = result.className !== "notumor";
+  const binaryDetection = result.binaryDetection;
+  const measurement = result.measurement;
+  const modelsDisagree =
+    binaryDetection &&
+    hasAnomaly !== Boolean(binaryDetection.tumor_detected);
   const createdAt = new Date(result.createdAt).toLocaleString("fr-FR");
 
   const exportPdf = async () => {
@@ -105,7 +111,6 @@ const ResultsPage = () => {
           </div>
         </div>
         {exportError && <div className="login-error">{exportError}</div>}
-        
         <motion.div 
           className="results-content"
           variants={containerVariants}
@@ -113,13 +118,31 @@ const ResultsPage = () => {
           animate="visible"
         >
           <motion.div variants={leftColumnVariants} className="mri-viewer card">
-            <div className="viewer-header"><h3>Image source</h3></div>
+            <div className="viewer-header">
+              <h3>{imageView === "neuroscan" ? "Visualisation NeuroScan" : "Image source"}</h3>
+              {result.hasAnnotatedImage && (
+                <div className="viewer-controls">
+                  <button
+                    className={`viewer-btn ${imageView === "source" ? "active" : ""}`}
+                    onClick={() => setImageView("source")}
+                  >
+                    Image source
+                  </button>
+                  <button
+                    className={`viewer-btn ${imageView === "neuroscan" ? "active" : ""}`}
+                    onClick={() => setImageView("neuroscan")}
+                  >
+                    Analyse NeuroScan
+                  </button>
+                </div>
+              )}
+            </div>
             <div className="mri-image-container">
               <motion.img
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.2, duration: 0.5 }}
-                src={`${API}/api/analyses/${result._id}/image`}
+                src={`${API}/api/analyses/${result._id}/${imageView === "neuroscan" && result.hasAnnotatedImage ? "neuroscan-image" : "image"}`}
                 alt="IRM analysée"
                 style={{ width: "100%", maxHeight: 520, objectFit: "contain" }}
               />
@@ -147,6 +170,37 @@ const ResultsPage = () => {
                 />
               </div>
               <div className="anomaly-details"><h4>Classification</h4><p className="anomaly-type">{labels[result.className] || result.className}</p></div>
+              {binaryDetection && (
+                <div className="anomaly-details">
+                  <h4>Double vérification IA</h4>
+                  <p className="anomaly-type">
+                    {binaryDetection.tumor_detected
+                      ? "Tumeur détectée"
+                      : "Aucune tumeur détectée"}
+                    {" - "}
+                    {Number(binaryDetection.confidence).toFixed(2)}%
+                  </p>
+                </div>
+              )}
+              {modelsDisagree && (
+                <div className="login-error" style={{ marginTop: "1rem" }}>
+                  Les deux modèles ne sont pas d'accord. Une vérification médicale
+                  attentive est nécessaire.
+                </div>
+              )}
+              {measurement?.status === "estimated" && (
+                <div className="anomaly-details">
+                  <h4>Estimation NeuroScan</h4>
+                  <p>Aire estimée : <strong>{Number(measurement.tumor_area_mm2).toFixed(2)} mm²</strong></p>
+                  <p>Ratio zone/cerveau : <strong>{Number(measurement.ratio_percent).toFixed(2)}%</strong></p>
+                  <small style={{ color: "var(--color-text-muted)" }}>
+                    Estimation NeuroScan de la zone suspecte, avec un espacement
+                    pixel supposé de {measurement.pixel_spacing_mm} mm. Cette mesure
+                    reste indicative et ne constitue pas une segmentation médicale
+                    validée.
+                  </small>
+                </div>
+              )}
             </div>
             
             <div className="notes-card card">

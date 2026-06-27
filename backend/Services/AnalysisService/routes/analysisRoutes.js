@@ -104,6 +104,7 @@ router.get("/health", async (_req, res) => {
 });
 
 router.post("/", auth, upload.single("file"), async (req, res) => {
+  let annotatedImagePath = null;
   if (req.auth.role !== "medecin") {
     if (req.file) await fs.promises.unlink(req.file.path).catch(() => {});
     return res.status(403).json({ message: "Accès réservé aux médecins" });
@@ -133,6 +134,16 @@ router.post("/", auth, upload.single("file"), async (req, res) => {
     }
 
     const prediction = await callModel(req.file);
+    if (prediction.annotated_image?.data) {
+      annotatedImagePath = path.join(
+        uploadDirectory,
+        `${path.parse(req.file.filename).name}-neuroscan.jpg`,
+      );
+      await fs.promises.writeFile(
+        annotatedImagePath,
+        Buffer.from(prediction.annotated_image.data, "base64"),
+      );
+    }
     const now = new Date();
     const document = {
       patientId: patient._id.toString(),
@@ -143,9 +154,15 @@ router.post("/", auth, upload.single("file"), async (req, res) => {
       originalFileName: req.file.originalname,
       imagePath: req.file.path,
       imageMimeType: req.file.mimetype,
+      annotatedImagePath,
+      annotatedImageMimeType: annotatedImagePath ? "image/jpeg" : null,
+      hasAnnotatedImage: Boolean(annotatedImagePath),
       className: prediction.class_name,
       confidence: prediction.confidence,
       allPredictions: prediction.all_predictions,
+      binaryDetection: prediction.binary_detection,
+      measurement: prediction.measurement,
+      models: prediction.models,
       advice: prediction.advice || advice[prediction.class_name] || [],
       status: "analysed",
       doctorNotes: "",
@@ -161,10 +178,14 @@ router.post("/", auth, upload.single("file"), async (req, res) => {
           ...document,
           _id: inserted.insertedId,
           imagePath: undefined,
+          annotatedImagePath: undefined,
         },
       });
   } catch (error) {
     await fs.promises.unlink(req.file.path).catch(() => {});
+    if (annotatedImagePath) {
+      await fs.promises.unlink(annotatedImagePath).catch(() => {});
+    }
     res.status(502).json({ message: error.message });
   }
 });
@@ -179,7 +200,7 @@ router.get("/", auth, async (req, res) => {
           },
         };
   const items = await analyses
-    .find(query, { projection: { imagePath: 0 } })
+    .find(query, { projection: { imagePath: 0, annotatedImagePath: 0 } })
     .sort({ createdAt: -1 })
     .limit(100)
     .toArray();
@@ -197,7 +218,7 @@ router.get("/:id", auth, async (req, res) => {
   }
   const analysis = await analyses.findOne(
     { _id: new ObjectId(req.params.id) },
-    { projection: { imagePath: 0 } },
+    { projection: { imagePath: 0, annotatedImagePath: 0 } },
   );
   if (!analysis)
     return res.status(404).json({ message: "Analyse introuvable" });
@@ -222,6 +243,27 @@ router.get("/:id/image", auth, async (req, res) => {
     return res.status(404).json({ message: "Image source introuvable" });
   }
   res.type(analysis.imageMimeType).sendFile(analysis.imagePath);
+});
+
+router.get("/:id/neuroscan-image", auth, async (req, res) => {
+  if (!ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: "Identifiant d'analyse invalide" });
+  }
+  const analysis = await analyses.findOne({ _id: new ObjectId(req.params.id) });
+  if (!analysis) {
+    return res.status(404).json({ message: "Analyse introuvable" });
+  }
+  if (!canRead(analysis, req)) {
+    return res.status(403).json({ message: "Accès refusé" });
+  }
+  if (!analysis.annotatedImagePath || !fs.existsSync(analysis.annotatedImagePath)) {
+    return res.status(404).json({
+      message: "Visualisation NeuroScan indisponible pour cette analyse",
+    });
+  }
+  res
+    .type(analysis.annotatedImageMimeType || "image/jpeg")
+    .sendFile(analysis.annotatedImagePath);
 });
 
 router.get("/:id/report", auth, async (req, res) => {
@@ -263,9 +305,12 @@ router.get("/:id/report", auth, async (req, res) => {
     status: analysis.status,
     className: analysis.className,
     confidence: analysis.confidence,
+    binaryDetection: analysis.binaryDetection,
+    measurement: analysis.measurement,
     advice: analysis.advice,
     doctorNotes: visibleNotes,
     imagePath: analysis.imagePath,
+    annotatedImagePath: analysis.annotatedImagePath,
   };
 
   try {
@@ -312,7 +357,10 @@ router.patch("/:id/validate", auth, async (req, res) => {
         updatedAt: new Date(),
       },
     },
-    { returnDocument: "after", projection: { imagePath: 0 } },
+    {
+      returnDocument: "after",
+      projection: { imagePath: 0, annotatedImagePath: 0 },
+    },
   );
   if (!updated) return res.status(404).json({ message: "Analyse introuvable" });
   res.json({ analysis: updated });
@@ -330,6 +378,9 @@ router.delete("/:id", auth, async (req, res) => {
     return res.status(404).json({ message: "Analyse introuvable" });
   await analyses.deleteOne({ _id: analysis._id });
   await fs.promises.unlink(analysis.imagePath).catch(() => {});
+  if (analysis.annotatedImagePath) {
+    await fs.promises.unlink(analysis.annotatedImagePath).catch(() => {});
+  }
   res.status(204).end();
 });
 
