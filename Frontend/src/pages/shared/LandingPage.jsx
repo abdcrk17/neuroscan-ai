@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
   BrainCircuit, ShieldCheck, Zap, ArrowRight, 
@@ -7,7 +7,7 @@ import {
 import Header from '../../layouts/Header';
 import CursorGlow from '../../components/CursorGlow';
 import ScrollToTop from '../../components/ScrollToTop';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Tilt from 'react-parallax-tilt';
 import './LandingPage.css';
 
@@ -46,16 +46,178 @@ const floatAnimation = {
   }
 };
 
+const tumorClasses = [
+  { 
+    name: "Gliome", 
+    desc: "Tumeur gliale infiltrante", 
+    fullDesc: "Le gliome est une tumeur primaire du système nerveux central, issue des cellules gliales. Il est souvent infiltrant et se développe rapidement. Notre IA segmente précisément ses contours complexes pour un suivi optimal.",
+    color: "#ef4444",
+    image: "/glioma_illu_1783734422938.png"
+  },
+  { 
+    name: "Méningiome", 
+    desc: "Tumeur des enveloppes", 
+    fullDesc: "Le méningiome se développe à partir des méninges (les membranes qui enveloppent le cerveau). La majorité de ces tumeurs sont bénignes et ont une croissance lente, mais peuvent causer des compressions.",
+    color: "#f97316",
+    image: "/meningioma_illu_1783734430868.png"
+  },
+  { 
+    name: "Tumeur Hypophysaire", 
+    desc: "Adénome pituitaire", 
+    fullDesc: "Développée au niveau de la glande hypophyse, cette tumeur (souvent bénigne) peut dérégler la production hormonale et causer des troubles visuels en comprimant le chiasma optique.",
+    color: "#8b5cf6",
+    image: "/pituitary_illu_1783734437939.png"
+  },
+  { 
+    name: "Sain (Normal)", 
+    desc: "Absence d'anomalie", 
+    fullDesc: "Notre système agit comme un outil de double vérification extrêmement fiable, confirmant l'absence de lésions, de masses ou de malformations détectables dans la région cérébrale.",
+    color: "#10b981",
+    image: "/normal_illu_1783734446183.png"
+  },
+  { 
+    name: "Oligodendrogliome", 
+    desc: "Tumeur des oligodendrocytes", 
+    fullDesc: "C'est une tumeur primitive infiltrante qui naît des cellules produisant la myéline. Elle se développe le plus souvent dans les lobes frontaux ou temporaux et est très épileptogène.",
+    color: "#f59e0b",
+    image: "/oligo_illu_1783734453206.png"
+  },
+  { 
+    name: "Épendymome", 
+    desc: "Tumeur des ventricules", 
+    fullDesc: "Se développant dans le revêtement des ventricules cérébraux, cette tumeur peut bloquer la circulation du fluide cérébro-spinal, entraînant potentiellement une hydrocéphalie.",
+    color: "#06b6d4",
+    image: "/ependymoma_illu_1783734459916.png"
+  },
+  { 
+    name: "Schwannome", 
+    desc: "Tumeur des nerfs crâniens", 
+    fullDesc: "Tumeur bénigne touchant les cellules de Schwann, souvent située sur le nerf vestibulaire (neurinome de l'acoustique), pouvant engendrer surdité ou troubles de l'équilibre.",
+    color: "#ec4899",
+    image: "/schwannoma_illu_1783734467969.png"
+  },
+  { 
+    name: "Neurocytome", 
+    desc: "Tumeur intraventriculaire", 
+    fullDesc: "Une tumeur rare et généralement bénigne qui se forme le plus souvent dans les ventricules latéraux, touchant généralement de jeunes adultes et pouvant causer une pression intracrânienne.",
+    color: "#6366f1",
+    image: "/neurocytoma_illu_1783734475363.png"
+  },
+  { 
+    name: "Abcès Cérébral", 
+    desc: "Infection focale (Pus)", 
+    fullDesc: "Lésion non tumorale mais grave, formée d'une accumulation de pus encapsulée suite à une infection. Notre IA différencie cet effet de masse des véritables néoplasies.",
+    color: "#eab308",
+    image: "/abscess_illu_1783734482347.png"
+  },
+  { 
+    name: "Kyste", 
+    desc: "Poche liquidienne bénigne", 
+    fullDesc: "Poche de liquide (ex: arachnoïdien ou colloïde) pouvant exercer une pression mécanique sur le cerveau. Le système la localise et estime son volume avec précision.",
+    color: "#14b8a6",
+    image: "/cyst_illu_1783734489082.png"
+  }
+];
+
 const LandingPage = () => {
   const navigate = useNavigate();
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
   const userRole = localStorage.getItem('userRole');
+  
+  const [selectedTumor, setSelectedTumor] = useState(null);
+  const scrollRef = useRef(null);
+  const [isHovered, setIsHovered] = useState(false);
+  
+  // Custom manual + auto drag logic
+  const [isDragging, setIsDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const [scrollLeft, setScrollLeft] = useState(0);
+
+  useEffect(() => {
+    const scrollElement = scrollRef.current;
+    if (!scrollElement) return;
+
+    let animationId;
+    const scroll = () => {
+      if (!isHovered && !isDragging) {
+        scrollElement.scrollLeft += 1.5;
+        if (scrollElement.scrollLeft >= scrollElement.scrollWidth / 2) {
+          scrollElement.scrollLeft = 0;
+        }
+      }
+      animationId = requestAnimationFrame(scroll);
+    };
+    animationId = requestAnimationFrame(scroll);
+
+    return () => cancelAnimationFrame(animationId);
+  }, [isHovered, isDragging]);
+
+  const handleMouseDown = (e) => {
+    setIsDragging(true);
+    setStartX(e.pageX - scrollRef.current.offsetLeft);
+    setScrollLeft(scrollRef.current.scrollLeft);
+  };
+  
+  const handleMouseLeave = () => {
+    setIsDragging(false);
+    setIsHovered(false);
+  };
+  
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+  
+  const handleMouseMove = (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    const x = e.pageX - scrollRef.current.offsetLeft;
+    const walk = (x - startX) * 2;
+    scrollRef.current.scrollLeft = scrollLeft - walk;
+  };
 
   return (
     <div className="landing-layout">
       {/* Orbes d'arrière-plan animées */}
       <div className="bg-orb orb-1"></div>
       <div className="bg-orb orb-2"></div>
+
+      <AnimatePresence>
+        {selectedTumor && (
+          <motion.div 
+            className="modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedTumor(null)}
+          >
+            <motion.div 
+              className="modal-content"
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              onClick={(e) => e.stopPropagation()}
+              style={{ '--modal-color': selectedTumor.color }}
+            >
+              <button className="modal-close" onClick={() => setSelectedTumor(null)}>✕</button>
+              <div className="modal-image-container">
+                <img src={selectedTumor.image} alt={selectedTumor.name} />
+                <div className="modal-gradient-overlay"></div>
+              </div>
+              <div className="modal-body">
+                <div className="modal-badge" style={{ backgroundColor: `${selectedTumor.color}20`, color: selectedTumor.color }}>
+                  <span className="modal-dot" style={{ backgroundColor: selectedTumor.color }}></span>
+                  Détection IA Confirmée
+                </div>
+                <h2>{selectedTumor.name}</h2>
+                <p className="modal-subtitle">{selectedTumor.desc}</p>
+                <div className="modal-divider"></div>
+                <p className="modal-full-desc">{selectedTumor.fullDesc}</p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <CursorGlow />
       <ScrollToTop />
@@ -193,6 +355,67 @@ const LandingPage = () => {
                 <p>Examinez la Heatmap générée et validez le pré-diagnostic. Générez ensuite un rapport PDF complet prêt à être intégré au DPI.</p>
               </motion.div>
             </motion.div>
+          </div>
+        </section>
+
+        {/* TUMORS MARQUEE SECTION */}
+        <section className="tumors-marquee-section">
+          <motion.div 
+            className="tumors-marquee-header"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, margin: "-50px" }}
+            variants={fadeUp}
+          >
+            <h2>10 Pathologies Détectées</h2>
+            <p>Notre intelligence artificielle est entraînée pour identifier et segmenter précisément un large spectre d'anomalies.</p>
+          </motion.div>
+          
+          <div 
+            className={`marquee-wrapper ${isDragging ? 'dragging' : ''}`}
+            ref={scrollRef}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={handleMouseLeave}
+            onMouseDown={handleMouseDown}
+            onMouseUp={handleMouseUp}
+            onMouseMove={handleMouseMove}
+          >
+            <div className="marquee-content manual-scroll">
+              {/* Premier set */}
+              {tumorClasses.map((tumor, index) => (
+                <div 
+                  key={`t1-${index}`} 
+                  className="tumor-card interactive-card"
+                  style={{ '--card-color': tumor.color }}
+                  onClick={() => {
+                    if (!isDragging) setSelectedTumor(tumor);
+                  }}
+                >
+                  <div className="tumor-name">
+                    <span className="tumor-dot"></span>
+                    {tumor.name}
+                  </div>
+                  <div className="tumor-desc">{tumor.desc}</div>
+                </div>
+              ))}
+              {/* Deuxième set pour le défilement infini */}
+              {tumorClasses.map((tumor, index) => (
+                <div 
+                  key={`t2-${index}`} 
+                  className="tumor-card interactive-card"
+                  style={{ '--card-color': tumor.color }}
+                  onClick={() => {
+                    if (!isDragging) setSelectedTumor(tumor);
+                  }}
+                >
+                  <div className="tumor-name">
+                    <span className="tumor-dot"></span>
+                    {tumor.name}
+                  </div>
+                  <div className="tumor-desc">{tumor.desc}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
