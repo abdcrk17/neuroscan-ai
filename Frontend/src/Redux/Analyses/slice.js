@@ -4,12 +4,22 @@ import {
   deleteAnalysis,
   fetchAnalyses,
   fetchAnalysis,
+  fetchDashboardStats,
+  fetchPatientTimeline,
+  reviewAnalysis,
   validateAnalysis,
 } from "./actions";
 
 const analysisSlice = createSlice({
   name: "analyses",
-  initialState: { items: [], current: null, loading: false, error: null },
+  initialState: {
+    items: [],
+    current: null,
+    stats: null,
+    patientTimeline: null,
+    loading: false,
+    error: null,
+  },
   reducers: {},
   extraReducers: (builder) => {
     builder
@@ -21,10 +31,24 @@ const analysisSlice = createSlice({
         state.loading = false;
         state.current = action.payload;
       })
+      .addCase(fetchDashboardStats.fulfilled, (state, action) => {
+        state.loading = false;
+        state.stats = action.payload;
+      })
+      .addCase(fetchPatientTimeline.fulfilled, (state, action) => {
+        state.loading = false;
+        state.patientTimeline = action.payload;
+      })
       .addCase(createAnalysis.fulfilled, (state, action) => {
         state.loading = false;
         state.current = action.payload;
         state.items.unshift(action.payload);
+      })
+      .addCase(reviewAnalysis.fulfilled, (state, action) => {
+        state.loading = false;
+        state.current = action.payload;
+        const index = state.items.findIndex((item) => item._id === action.payload._id);
+        if (index >= 0) state.items[index] = action.payload;
       })
       .addCase(validateAnalysis.fulfilled, (state, action) => {
         state.loading = false;

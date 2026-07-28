@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const { ObjectId } = require("mongodb");
-const { user, medec } = require("../Config/db");
+const { user, medec, bans } = require("../Config/db");
+const { requestIp } = require("../utils/activity");
 
 module.exports = async function auth(req, res, next) {
   try {
@@ -21,6 +22,19 @@ module.exports = async function auth(req, res, next) {
 
     if (!account) {
       return res.status(401).json({ message: "Session invalide" });
+    }
+
+    const ip = requestIp(req);
+    const blocked = await bans.findOne({
+      active: true,
+      $or: [
+        { type: "ip", value: ip },
+        { type: "user", value: payload.id },
+        { type: "email", value: account.email },
+      ],
+    });
+    if (blocked) {
+      return res.status(403).json({ message: "Compte ou adresse IP bloqué" });
     }
 
     req.auth = payload;

@@ -1,4 +1,4 @@
-const { user, medec } = require("../../../Config/db");
+const { user, medec, activityLogs, bans } = require("../../../Config/db");
 const moment = require("moment");
 const bcrypt = require("bcryptjs");
 const { ObjectId } = require("mongodb");
@@ -18,12 +18,15 @@ class userModel {
   async getPatients() {
     try {
       const patients = await user
-        .find({}, {
-          projection: {
-            password: 0,
-            notifications: 0,
+        .find(
+          {},
+          {
+            projection: {
+              password: 0,
+              notifications: 0,
+            },
           },
-        })
+        )
         .sort({ nom: 1, prenom: 1 })
         .toArray();
       return {
@@ -39,25 +42,241 @@ class userModel {
     }
   }
 
+  async getAllUsers() {
+    try {
+      const [patients, doctors] = await Promise.all([
+        user
+          .find({}, { projection: { password: 0 } })
+          .sort({ nom: 1 })
+          .toArray(),
+        medec
+          .find({}, { projection: { password: 0 } })
+          .sort({ nom: 1 })
+          .toArray(),
+      ]);
+      return {
+        status: 200,
+        success: true,
+        result: [
+          ...patients.map((item) => ({
+            ...item,
+            _id: item._id.toString(),
+            role: "patient",
+          })),
+          ...doctors.map((item) => ({
+            ...item,
+            _id: item._id.toString(),
+            role: "medecin",
+          })),
+        ],
+      };
+    } catch (err) {
+      return { status: 400, success: false, message: err.message };
+    }
+  }
+
+  async createManagedUser(values) {
+    try {
+      const role = values.role === "medecin" ? "medecin" : "patient";
+      const collection = this.collectionForRole(role);
+      const existing = await collection.findOne({ email: values.email });
+      if (existing)
+        return {
+          status: 409,
+          success: false,
+          message: "Cet email est déjà utilisé",
+        };
+      const password = await bcrypt.hash(values.password || "123456", 10);
+      const document = {
+        nom: values.nom,
+        prenom: values.prenom,
+        email: values.email,
+        password,
+        created_at: moment().format("YYYY-MM-DD HH:mm"),
+        updated_at: moment().format("YYYY-MM-DD HH:mm"),
+      };
+      if (role === "medecin") {
+        document.specialite = values.specialite || "";
+        document.nbrOrdre = values.nbrOrdre || "";
+      } else {
+        document.age = values.age || "";
+        document.cin = values.cin || "";
+        document.datenaiss = values.datenaiss || "";
+      }
+      const inserted = await collection.insertOne(document);
+      return {
+        status: 201,
+        success: true,
+        message: "Utilisateur créé",
+        result: {
+          ...document,
+          _id: inserted.insertedId.toString(),
+          password: undefined,
+          role,
+        },
+      };
+    } catch (err) {
+      return { status: 400, success: false, message: err.message };
+    }
+  }
+
+  async updateManagedUser(id, role, values) {
+    try {
+      const collection = this.collectionForRole(role);
+      const allowed =
+        role === "medecin"
+          ? ["nom", "prenom", "email", "specialite", "nbrOrdre"]
+          : ["nom", "prenom", "email", "age", "cin", "datenaiss"];
+      const updates = {};
+      for (const field of allowed) {
+        if (values[field] !== undefined) updates[field] = values[field];
+      }
+      updates.updated_at = moment().format("YYYY-MM-DD HH:mm");
+      const result = await collection.findOneAndUpdate(
+        { _id: new ObjectId(id) },
+        { $set: updates },
+        { returnDocument: "after", projection: { password: 0 } },
+      );
+      return result
+        ? {
+            status: 200,
+            success: true,
+            message: "Utilisateur modifié",
+            result: { ...result, role },
+          }
+        : { status: 404, success: false, message: "Utilisateur introuvable" };
+    } catch (err) {
+      return { status: 400, success: false, message: err.message };
+    }
+  }
+
+  async deleteManagedUser(id, role) {
+    try {
+      const collection = this.collectionForRole(role);
+      const result = await collection.deleteOne({ _id: new ObjectId(id) });
+      return result.deletedCount
+        ? { status: 200, success: true, message: "Utilisateur supprimé" }
+        : { status: 404, success: false, message: "Utilisateur introuvable" };
+    } catch (err) {
+      return { status: 400, success: false, message: err.message };
+    }
+  }
+
+  async resetManagedPassword(id, role) {
+    try {
+      const collection = this.collectionForRole(role);
+      const password = await bcrypt.hash("123456", 10);
+      const result = await collection.updateOne(
+        { _id: new ObjectId(id) },
+        { $set: { password, updated_at: moment().format("YYYY-MM-DD HH:mm") } },
+      );
+      return result.matchedCount
+        ? {
+            status: 200,
+            success: true,
+            message: "Mot de passe réinitialisé à 123456",
+          }
+        : { status: 404, success: false, message: "Utilisateur introuvable" };
+    } catch (err) {
+      return { status: 400, success: false, message: err.message };
+    }
+  }
+
+  async getLogs() {
+    try {
+      const result = await activityLogs
+        .find({})
+        .sort({ createdAt: -1 })
+        .limit(300)
+        .toArray();
+      return { status: 200, success: true, result };
+    } catch (err) {
+      return { status: 400, success: false, message: err.message };
+    }
+  }
+
+  async getBans() {
+    try {
+      const result = await bans.find({}).sort({ createdAt: -1 }).toArray();
+      return { status: 200, success: true, result };
+    } catch (err) {
+      return { status: 400, success: false, message: err.message };
+    }
+  }
+
+  async ban(values, actor) {
+    try {
+      const document = {
+        type: values.type,
+        value: values.value,
+        reason: values.reason || "",
+        active: true,
+        createdBy: actor.id,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      const inserted = await bans.insertOne(document);
+      return {
+        status: 201,
+        success: true,
+        result: { ...document, _id: inserted.insertedId },
+      };
+    } catch (err) {
+      return { status: 400, success: false, message: err.message };
+    }
+  }
+
+  async unban(id) {
+    try {
+      const result = await bans.findOneAndUpdate(
+        { _id: new ObjectId(id) },
+        { $set: { active: false, updatedAt: new Date() } },
+        { returnDocument: "after" },
+      );
+      return result
+        ? { status: 200, success: true, result }
+        : { status: 404, success: false, message: "Blocage introuvable" };
+    } catch (err) {
+      return { status: 400, success: false, message: err.message };
+    }
+  }
+
+  async deleteBan(id) {
+    try {
+      const result = await bans.deleteOne({ _id: new ObjectId(id) });
+      return result.deletedCount
+        ? { status: 200, success: true, message: "Blocage supprimé" }
+        : { status: 404, success: false, message: "Blocage introuvable" };
+    } catch (err) {
+      return { status: 400, success: false, message: err.message };
+    }
+  }
+
   async updateProfile(id, role, values) {
     try {
       const collection = this.collectionForRole(role);
-      const allowed = role === "medecin"
-        ? ["nom", "prenom", "email", "specialite", "nbrOrdre"]
-        : ["nom", "prenom", "email", "age", "cin", "datenaiss"];
+      const allowed =
+        role === "medecin"
+          ? ["nom", "prenom", "email", "specialite", "nbrOrdre"]
+          : ["nom", "prenom", "email", "age", "cin", "datenaiss"];
       const updates = {};
 
       for (const field of allowed) {
         if (values[field] !== undefined) {
-          const value = typeof values[field] === "string"
-            ? values[field].trim()
-            : values[field];
+          const value =
+            typeof values[field] === "string"
+              ? values[field].trim()
+              : values[field];
           if (value !== "") updates[field] = value;
         }
       }
 
       if (!updates.nom || !updates.prenom || !updates.email) {
-        return { status: 400, success: false, message: "Nom, prénom et email sont requis" };
+        return {
+          status: 400,
+          success: false,
+          message: "Nom, prénom et email sont requis",
+        };
       }
 
       const duplicate = await collection.findOne({
@@ -65,7 +284,11 @@ class userModel {
         _id: { $ne: new ObjectId(id) },
       });
       if (duplicate) {
-        return { status: 409, success: false, message: "Cet email est déjà utilisé" };
+        return {
+          status: 409,
+          success: false,
+          message: "Cet email est déjà utilisé",
+        };
       }
 
       updates.updated_at = moment().format("YYYY-MM-DD HH:mm");
@@ -75,7 +298,11 @@ class userModel {
         { returnDocument: "after", projection: { password: 0 } },
       );
       if (!result) {
-        return { status: 404, success: false, message: "Utilisateur introuvable" };
+        return {
+          status: 404,
+          success: false,
+          message: "Utilisateur introuvable",
+        };
       }
       return {
         status: 200,
@@ -94,13 +321,21 @@ class userModel {
         return {
           status: 400,
           success: false,
-          message: "Le nouveau mot de passe doit contenir au moins 8 caractères",
+          message:
+            "Le nouveau mot de passe doit contenir au moins 8 caractères",
         };
       }
       const collection = this.collectionForRole(role);
       const account = await collection.findOne({ _id: new ObjectId(id) });
-      if (!account || !(await bcrypt.compare(currentPassword, account.password))) {
-        return { status: 401, success: false, message: "Mot de passe actuel incorrect" };
+      if (
+        !account ||
+        !(await bcrypt.compare(currentPassword, account.password))
+      ) {
+        return {
+          status: 401,
+          success: false,
+          message: "Mot de passe actuel incorrect",
+        };
       }
       const password = await bcrypt.hash(newPassword, 10);
       await collection.updateOne(
@@ -122,7 +357,12 @@ class userModel {
       };
       const result = await collection.findOneAndUpdate(
         { _id: new ObjectId(id) },
-        { $set: { notifications, updated_at: moment().format("YYYY-MM-DD HH:mm") } },
+        {
+          $set: {
+            notifications,
+            updated_at: moment().format("YYYY-MM-DD HH:mm"),
+          },
+        },
         { returnDocument: "after", projection: { password: 0 } },
       );
       return result
@@ -216,7 +456,7 @@ class userModel {
   }
 
   //patients login
-  async patientLogin({ email, password }) {
+  async patientLogin({ email, password, ip }) {
     try {
       const result = await user.findOne({ email: email });
 
@@ -227,6 +467,20 @@ class userModel {
           message: "Aucun utilisateur trouvé avec cet e-mail",
         };
       } else {
+        const blocked = await bans.findOne({
+          active: true,
+          $or: [
+            { type: "ip", value: ip },
+            { type: "user", value: result._id.toString() },
+            { type: "email", value: result.email },
+          ],
+        });
+        if (blocked)
+          return {
+            status: 403,
+            success: false,
+            message: "Compte ou adresse IP bloqué",
+          };
         const validPassword = await bcrypt.compare(password, result.password);
 
         if (!validPassword) {
@@ -256,7 +510,7 @@ class userModel {
     }
   }
   //doctors login
-  async docLogin({ email, password }) {
+  async docLogin({ email, password, ip }) {
     try {
       const result = await medec.findOne({ email: email });
 
@@ -267,6 +521,20 @@ class userModel {
           message: "Aucun utilisateur trouvé avec cet e-mail",
         };
       } else {
+        const blocked = await bans.findOne({
+          active: true,
+          $or: [
+            { type: "ip", value: ip },
+            { type: "user", value: result._id.toString() },
+            { type: "email", value: result.email },
+          ],
+        });
+        if (blocked)
+          return {
+            status: 403,
+            success: false,
+            message: "Compte ou adresse IP bloqué",
+          };
         const validPassword = await bcrypt.compare(password, result.password);
 
         if (!validPassword) {

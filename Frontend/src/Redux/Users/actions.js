@@ -190,3 +190,115 @@ export const fetchPatients = createAsyncThunk(
     }
   },
 );
+
+export const fetchAllUsers = createAsyncThunk(
+  "user/fetchAllUsers",
+  async (_, { rejectWithValue }) => {
+    try {
+      return (await axios.get(`${USER}/all`, { withCredentials: true })).data.users;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Impossible de charger les utilisateurs");
+    }
+  },
+);
+
+export const createManagedUser = createAsyncThunk(
+  "user/createManagedUser",
+  async (values, { rejectWithValue }) => {
+    try {
+      return (await axios.post(`${USER}/managed`, values, { withCredentials: true })).data.user;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Création impossible");
+    }
+  },
+);
+
+export const updateManagedUser = createAsyncThunk(
+  "user/updateManagedUser",
+  async ({ id, values }, { rejectWithValue }) => {
+    try {
+      return (await axios.patch(`${USER}/managed/${id}`, values, { withCredentials: true })).data.user;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Modification impossible");
+    }
+  },
+);
+
+export const deleteManagedUser = createAsyncThunk(
+  "user/deleteManagedUser",
+  async ({ id, role }, { rejectWithValue }) => {
+    try {
+      await axios.delete(`${USER}/managed/${id}?role=${role}`, { withCredentials: true });
+      return id;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Suppression impossible");
+    }
+  },
+);
+
+export const resetManagedPassword = createAsyncThunk(
+  "user/resetManagedPassword",
+  async ({ id, role }, { rejectWithValue }) => {
+    try {
+      return (await axios.patch(`${USER}/managed/${id}/reset-password`, { role }, { withCredentials: true })).data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Réinitialisation impossible");
+    }
+  },
+);
+
+export const fetchLogs = createAsyncThunk(
+  "user/fetchLogs",
+  async (_, { rejectWithValue }) => {
+    try {
+      return (await axios.get(`${USER}/logs`, { withCredentials: true })).data.logs;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Impossible de charger les logs");
+    }
+  },
+);
+
+export const fetchBans = createAsyncThunk(
+  "user/fetchBans",
+  async (_, { rejectWithValue }) => {
+    try {
+      return (await axios.get(`${USER}/bans`, { withCredentials: true })).data.bans;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Impossible de charger les blocages");
+    }
+  },
+);
+
+export const createBan = createAsyncThunk(
+  "user/createBan",
+  async (values, { rejectWithValue }) => {
+    try {
+      return (await axios.post(`${USER}/bans`, values, { withCredentials: true })).data.ban;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Blocage impossible");
+    }
+  },
+);
+
+export const unban = createAsyncThunk(
+  "user/unban",
+  async (id, { rejectWithValue }) => {
+    try {
+      return (await axios.patch(`${USER}/bans/${id}/unban`, {}, { withCredentials: true })).data.ban;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Déblocage impossible");
+    }
+  },
+);
+
+export const deleteBan = createAsyncThunk(
+  "user/deleteBan",
+  async (id, { rejectWithValue }) => {
+    try {
+      await axios.delete(`${USER}/bans/${id}`, { withCredentials: true });
+      return id;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Suppression impossible");
+    }
+  },
+);

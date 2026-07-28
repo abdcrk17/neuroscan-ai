@@ -15,6 +15,10 @@ import SignupPage from './pages/auth/SignupPage';
 import HistoryPage from './pages/shared/HistoryPage';
 import SettingsPage from './pages/shared/SettingsPage';
 import ClassesPage from './pages/doctor/ClassesPage';
+import PatientProfilePage from './pages/shared/PatientProfilePage';
+import AdminLogsPage from './pages/admin/AdminLogsPage';
+import AdminBansPage from './pages/admin/AdminBansPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
 
 function App() {
   const dispatch = useDispatch();
@@ -68,6 +72,26 @@ function App() {
         <Route path="/history" element={
           <ProtectedRoute>
             <HistoryPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/patients/:patientId" element={
+          <ProtectedRoute>
+            <PatientProfilePage />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/logs" element={
+          <ProtectedRoute role="medecin">
+            <AdminLogsPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/bans" element={
+          <ProtectedRoute role="medecin">
+            <AdminBansPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/users" element={
+          <ProtectedRoute role="medecin">
+            <AdminUsersPage />
           </ProtectedRoute>
         } />
         <Route path="/settings" element={

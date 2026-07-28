@@ -8,9 +8,14 @@ const { promisify } = require("util");
 const { ObjectId } = require("mongodb");
 const auth = require("../../../middleware/auth");
 const { analyses, user } = require("../../../Config/db");
+const { logActivity } = require("../../../utils/activity");
 
 const router = express.Router();
 const execFileAsync = promisify(execFile);
+const classificationClasses = [
+  "abscess", "cyst", "ependymoma", "glioma", "meningioma",
+  "neurocytoma", "no_tumor", "oligodendroglioma", "pituitary", "schwannoma",
+];
 const uploadDirectory = path.resolve(__dirname, "../../../uploads");
 fs.mkdirSync(uploadDirectory, { recursive: true });
 
@@ -58,7 +63,7 @@ const advice = {
   ],
 };
 
-async function callModel(file) {
+async function callModel(file, userRole) {
   const modelUrl = process.env.MODEL_API_URL || "http://localhost:5001";
   const form = new FormData();
   const bytes = await fs.promises.readFile(file.path);
@@ -68,6 +73,7 @@ async function callModel(file) {
     file.originalname,
   );
   form.append("language", "fr");
+  form.append("user_role", userRole);
 
   const response = await fetch(`${modelUrl}/predict`, {
     method: "POST",
@@ -89,6 +95,33 @@ function canRead(analysis, req) {
     Boolean,
   );
   return references.includes(analysis.patientId);
+}
+
+function auditEvent(action, req, details = {}) {
+  return {
+    action,
+    actorId: req.auth.id,
+    actorRole: req.auth.role,
+    actorName: `${req.user?.prenom || ""} ${req.user?.nom || ""}`.trim(),
+    details,
+    createdAt: new Date(),
+  };
+}
+
+function publicAnalysisProjection() {
+  return { imagePath: 0, annotatedImagePath: 0 };
+}
+
+function csvCell(value) {
+  const text = value === undefined || value === null ? "" : String(value);
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+async function readAnalysisForUser(id, req, projection = publicAnalysisProjection()) {
+  if (!ObjectId.isValid(id)) return null;
+  const analysis = await analyses.findOne({ _id: new ObjectId(id) }, { projection });
+  if (!analysis || !canRead(analysis, req)) return null;
+  return analysis;
 }
 
 router.get("/health", async (_req, res) => {
@@ -133,7 +166,7 @@ router.post("/", auth, upload.single("file"), async (req, res) => {
       return res.status(404).json({ message: "Patient introuvable" });
     }
 
-    const prediction = await callModel(req.file);
+    const prediction = await callModel(req.file, req.auth.role);
     if (prediction.annotated_image?.data) {
       annotatedImagePath = path.join(
         uploadDirectory,
@@ -166,6 +199,27 @@ router.post("/", auth, upload.single("file"), async (req, res) => {
       advice: prediction.advice || advice[prediction.class_name] || [],
       status: "analysed",
       doctorNotes: "",
+      doctorReview: {
+        finalClassName: prediction.class_name,
+        finalConfidence: prediction.confidence,
+        decision: "pending",
+        reviewedAt: null,
+        reviewedBy: null,
+      },
+      auditTrail: [
+        {
+          action: "ANALYSIS_CREATED",
+          actorId: req.auth.id,
+          actorRole: req.auth.role,
+          actorName: `${req.user?.prenom || ""} ${req.user?.nom || ""}`.trim(),
+          details: {
+            className: prediction.class_name,
+            confidence: prediction.confidence,
+            patientName: `${patient.prenom || ""} ${patient.nom || ""}`.trim(),
+          },
+          createdAt: now,
+        },
+      ],
       validatedAt: null,
       createdAt: now,
       updatedAt: now,
@@ -212,6 +266,234 @@ router.get("/", auth, async (req, res) => {
   res.json({ analyses: items });
 });
 
+router.get("/stats", auth, async (req, res) => {
+  if (req.auth.role !== "medecin") {
+    return res.status(403).json({ message: "Accès réservé aux médecins" });
+  }
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfWeek = new Date(startOfToday);
+  startOfWeek.setDate(startOfWeek.getDate() - 6);
+  const baseQuery = { doctorId: req.auth.id };
+  const items = await analyses
+    .find(baseQuery, {
+      projection: {
+        imagePath: 0,
+        annotatedImagePath: 0,
+        auditTrail: 0,
+      },
+    })
+    .sort({ createdAt: -1 })
+    .toArray();
+  const distribution = Object.fromEntries(
+    classificationClasses.map((className) => [className, 0]),
+  );
+  const status = {
+    analysed: 0,
+    reviewed: 0,
+    validated: 0,
+    rejected: 0,
+    archived: 0,
+  };
+  const weekly = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(startOfWeek);
+    date.setDate(startOfWeek.getDate() + index);
+    return {
+      date: date.toISOString().slice(0, 10),
+      label: date.toLocaleDateString("fr-FR", { weekday: "short" }),
+      count: 0,
+    };
+  });
+  const uniquePatients = new Set();
+  let confidenceTotal = 0;
+  let highPriority = 0;
+  for (const item of items) {
+    if (distribution[item.className] !== undefined) distribution[item.className] += 1;
+    if (status[item.status] !== undefined) status[item.status] += 1;
+    if (item.patientId) uniquePatients.add(item.patientId);
+    confidenceTotal += Number(item.confidence) || 0;
+    if (item.className !== "notumor" && Number(item.confidence) >= 85) highPriority += 1;
+    const created = new Date(item.createdAt);
+    const key = created.toISOString().slice(0, 10);
+    const day = weekly.find((entry) => entry.date === key);
+    if (day) day.count += 1;
+  }
+  res.json({
+    stats: {
+      total: items.length,
+      today: items.filter((item) => new Date(item.createdAt) >= startOfToday).length,
+      week: items.filter((item) => new Date(item.createdAt) >= startOfWeek).length,
+      anomalies: items.filter((item) => !["notumor", "no_tumor"].includes(item.className)).length,
+      validated: items.filter((item) => item.status === "validated").length,
+      patients: uniquePatients.size,
+      averageConfidence: items.length ? confidenceTotal / items.length : 0,
+      highPriority,
+      distribution,
+      status,
+      weekly,
+      recent: items.slice(0, 8),
+    },
+  });
+});
+
+router.get("/export.csv", auth, async (req, res) => {
+  const query =
+    req.auth.role === "medecin"
+      ? { doctorId: req.auth.id }
+      : {
+          patientId: {
+            $in: [req.auth.id, req.user.cin, req.user.email].filter(Boolean),
+          },
+        };
+  if (req.query.status) query.status = req.query.status;
+  if (req.query.className) query.className = req.query.className;
+  const search = String(req.query.search || "").trim().toLowerCase();
+  let items = await analyses
+    .find(query, { projection: publicAnalysisProjection() })
+    .sort({ createdAt: -1 })
+    .toArray();
+  if (search) {
+    items = items.filter((item) =>
+      `${item.patientName || ""} ${item.patientId || ""} ${item.className || ""} ${item._id}`
+        .toLowerCase()
+        .includes(search),
+    );
+  }
+  const rows = [
+    ["ID", "Patient", "Date", "Classe IA", "Confiance IA", "Diagnostic final", "Confiance finale", "Statut", "Médecin"],
+    ...items.map((item) => [
+      item._id,
+      item.patientName || item.patientId,
+      item.createdAt ? new Date(item.createdAt).toLocaleString("fr-FR") : "",
+      item.className,
+      item.confidence,
+      item.doctorReview?.finalClassName || item.className,
+      item.doctorReview?.finalConfidence || item.confidence,
+      item.status,
+      item.doctorName,
+    ]),
+  ];
+  await logActivity(req, "EXPORT_CSV", { count: items.length });
+  res
+    .setHeader("Content-Type", "text/csv; charset=utf-8")
+    .setHeader("Content-Disposition", "attachment; filename=neuroscan-analyses.csv")
+    .send(`\uFEFF${rows.map((row) => row.map(csvCell).join(";")).join("\n")}`);
+});
+
+router.get("/dashboard/report", auth, async (req, res) => {
+  if (req.auth.role !== "medecin") {
+    return res.status(403).json({ message: "Accès réservé aux médecins" });
+  }
+  const tempDirectory = path.resolve(__dirname, "../../../tmp/pdfs");
+  await fs.promises.mkdir(tempDirectory, { recursive: true });
+  const token = crypto.randomUUID();
+  const payloadPath = path.join(tempDirectory, `${token}-dashboard.json`);
+  const reportPath = path.join(tempDirectory, `${token}-dashboard.pdf`);
+  const pythonPath = path.resolve(__dirname, "../../../.venv/Scripts/python.exe");
+  const generatorPath = path.resolve(__dirname, "../../../model-service/generate_dashboard_report.py");
+  const items = await analyses
+    .find({ doctorId: req.auth.id }, { projection: publicAnalysisProjection() })
+    .sort({ createdAt: -1 })
+    .toArray();
+  const distribution = Object.fromEntries(
+    classificationClasses.map((className) => [className, 0]),
+  );
+  for (const item of items) {
+    if (distribution[item.className] !== undefined) distribution[item.className] += 1;
+  }
+  const today = new Date();
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const payload = {
+    doctorName: `${req.user.prenom || ""} ${req.user.nom || ""}`.trim(),
+    createdAt: new Date().toLocaleString("fr-FR"),
+    total: items.length,
+    today: items.filter((item) => new Date(item.createdAt) >= start).length,
+    anomalies: items.filter((item) => !["notumor", "no_tumor"].includes(item.className)).length,
+    validated: items.filter((item) => item.status === "validated").length,
+    patients: new Set(items.map((item) => item.patientId)).size,
+    averageConfidence: items.length ? items.reduce((sum, item) => sum + Number(item.confidence || 0), 0) / items.length : 0,
+    distribution,
+    recent: items.slice(0, 12),
+  };
+  try {
+    await fs.promises.writeFile(payloadPath, JSON.stringify(payload), "utf8");
+    await execFileAsync(pythonPath, [generatorPath, payloadPath, reportPath], { timeout: 60000 });
+    await logActivity(req, "EXPORT_DASHBOARD_PDF", { total: items.length });
+    res.download(reportPath, "neuroscan-dashboard.pdf", async () => {
+      await Promise.all([
+        fs.promises.unlink(payloadPath).catch(() => {}),
+        fs.promises.unlink(reportPath).catch(() => {}),
+      ]);
+    });
+  } catch (_error) {
+    await Promise.all([
+      fs.promises.unlink(payloadPath).catch(() => {}),
+      fs.promises.unlink(reportPath).catch(() => {}),
+    ]);
+    res.status(500).json({ message: "Impossible de générer le rapport dashboard" });
+  }
+});
+
+router.get("/patients/:patientId/timeline", auth, async (req, res) => {
+  const patientId = req.params.patientId;
+  if (req.auth.role === "patient" && patientId !== req.auth.id) {
+    return res.status(403).json({ message: "Accès refusé" });
+  }
+  const query =
+    req.auth.role === "medecin"
+      ? { doctorId: req.auth.id, patientId }
+      : {
+          patientId: {
+            $in: [req.auth.id, req.user.cin, req.user.email].filter(Boolean),
+          },
+        };
+  const patient = ObjectId.isValid(patientId)
+    ? await user.findOne({ _id: new ObjectId(patientId) }, { projection: { password: 0 } })
+    : null;
+  const items = await analyses
+    .find(query, { projection: publicAnalysisProjection() })
+    .sort({ createdAt: -1 })
+    .toArray();
+  if (req.auth.role === "patient") {
+    for (const item of items) {
+      if (item.status !== "validated") delete item.doctorNotes;
+    }
+  }
+  const timeline = items.flatMap((item) => {
+    const events = [
+      {
+        type: "analysis",
+        title: "Analyse IA réalisée",
+        analysisId: item._id,
+        className: item.className,
+        confidence: item.confidence,
+        createdAt: item.createdAt,
+      },
+    ];
+    if (item.doctorReview?.reviewedAt) {
+      events.push({
+        type: "review",
+        title: "Diagnostic relu par le praticien",
+        analysisId: item._id,
+        className: item.doctorReview.finalClassName,
+        confidence: item.doctorReview.finalConfidence,
+        createdAt: item.doctorReview.reviewedAt,
+      });
+    }
+    if (item.validatedAt) {
+      events.push({
+        type: "validation",
+        title: "Rapport validé",
+        analysisId: item._id,
+        className: item.doctorReview?.finalClassName || item.className,
+        createdAt: item.validatedAt,
+      });
+    }
+    return events;
+  }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  res.json({ patient, analyses: items, timeline });
+});
+
 router.get("/:id", auth, async (req, res) => {
   if (!ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ message: "Identifiant d'analyse invalide" });
@@ -227,6 +509,7 @@ router.get("/:id", auth, async (req, res) => {
   if (req.auth.role === "patient" && analysis.status !== "validated") {
     delete analysis.doctorNotes;
   }
+  await logActivity(req, "CHECK_RESULT", { analysisId: req.params.id });
   res.json({ analysis });
 });
 
@@ -318,6 +601,7 @@ router.get("/:id/report", auth, async (req, res) => {
     await execFileAsync(pythonPath, [generatorPath, payloadPath, reportPath], {
       timeout: 60000,
     });
+    await logActivity(req, "EXPORT_PDF", { analysisId: req.params.id });
     const safePatientName = (analysis.patientName || "patient")
       .replace(/[^\p{L}\p{N}-]+/gu, "-")
       .replace(/^-|-$/g, "");
@@ -347,6 +631,7 @@ router.patch("/:id/validate", auth, async (req, res) => {
   if (!ObjectId.isValid(req.params.id)) {
     return res.status(400).json({ message: "Identifiant d'analyse invalide" });
   }
+  await logActivity(req, "REPORT_VALIDATED", { analysisId: req.params.id });
   const updated = await analyses.findOneAndUpdate(
     { _id: new ObjectId(req.params.id), doctorId: req.auth.id },
     {
@@ -356,10 +641,65 @@ router.patch("/:id/validate", auth, async (req, res) => {
         validatedAt: new Date(),
         updatedAt: new Date(),
       },
+      $push: {
+        auditTrail: auditEvent("REPORT_VALIDATED", req),
+      },
     },
     {
       returnDocument: "after",
       projection: { imagePath: 0, annotatedImagePath: 0 },
+    },
+  );
+  if (!updated) return res.status(404).json({ message: "Analyse introuvable" });
+  res.json({ analysis: updated });
+});
+
+router.patch("/:id/review", auth, async (req, res) => {
+  if (req.auth.role !== "medecin") {
+    return res.status(403).json({ message: "Accès réservé aux médecins" });
+  }
+  if (!ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: "Identifiant d'analyse invalide" });
+  }
+  await logActivity(req, "DIAGNOSIS_REVIEWED", { analysisId: req.params.id });
+  const allowedClasses = new Set([...classificationClasses, "notumor"]);
+  const finalClassName = String(req.body.finalClassName || "").trim();
+  if (!allowedClasses.has(finalClassName)) {
+    return res.status(400).json({ message: "Classe médicale invalide" });
+  }
+  const finalConfidence = Math.max(
+    0,
+    Math.min(100, Number(req.body.finalConfidence) || 0),
+  );
+  const decision = String(req.body.decision || "confirmed").trim();
+  const now = new Date();
+  const review = {
+    finalClassName,
+    finalConfidence,
+    decision,
+    reviewedAt: now,
+    reviewedBy: req.auth.id,
+    reviewerName: `${req.user?.prenom || ""} ${req.user?.nom || ""}`.trim(),
+  };
+  const updated = await analyses.findOneAndUpdate(
+    { _id: new ObjectId(req.params.id), doctorId: req.auth.id },
+    {
+      $set: {
+        status: "reviewed",
+        doctorReview: review,
+        updatedAt: now,
+      },
+      $push: {
+        auditTrail: auditEvent("DIAGNOSIS_REVIEWED", req, {
+          finalClassName,
+          finalConfidence,
+          decision,
+        }),
+      },
+    },
+    {
+      returnDocument: "after",
+      projection: publicAnalysisProjection(),
     },
   );
   if (!updated) return res.status(404).json({ message: "Analyse introuvable" });
@@ -381,6 +721,7 @@ router.delete("/:id", auth, async (req, res) => {
   if (analysis.annotatedImagePath) {
     await fs.promises.unlink(analysis.annotatedImagePath).catch(() => {});
   }
+  await logActivity(req, "ANALYSIS_DELETED", { analysisId: req.params.id });
   res.status(204).end();
 });
 

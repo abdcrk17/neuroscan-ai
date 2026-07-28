@@ -45,6 +45,45 @@ export const fetchAnalysis = createAsyncThunk(
   },
 );
 
+export const fetchDashboardStats = createAsyncThunk(
+  "analyses/stats",
+  async (_, { rejectWithValue }) => {
+    try {
+      return (await axios.get(`${ANALYSES}/stats`, options)).data.stats;
+    } catch (error) {
+      return rejectWithValue(message(error));
+    }
+  },
+);
+
+export const fetchPatientTimeline = createAsyncThunk(
+  "analyses/patientTimeline",
+  async (patientId, { rejectWithValue }) => {
+    try {
+      return (await axios.get(`${ANALYSES}/patients/${patientId}/timeline`, options)).data;
+    } catch (error) {
+      return rejectWithValue(message(error));
+    }
+  },
+);
+
+export const reviewAnalysis = createAsyncThunk(
+  "analyses/review",
+  async ({ id, finalClassName, finalConfidence, decision }, { rejectWithValue }) => {
+    try {
+      return (
+        await axios.patch(
+          `${ANALYSES}/${id}/review`,
+          { finalClassName, finalConfidence, decision },
+          options,
+        )
+      ).data.analysis;
+    } catch (error) {
+      return rejectWithValue(message(error));
+    }
+  },
+);
+
 export const validateAnalysis = createAsyncThunk(
   "analyses/validate",
   async ({ id, doctorNotes }, { rejectWithValue }) => {

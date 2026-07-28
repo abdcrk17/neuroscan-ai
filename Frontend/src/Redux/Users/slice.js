@@ -10,6 +10,16 @@ import {
   updatePreferences,
   updateProfile,
   fetchPatients,
+  fetchAllUsers,
+  createManagedUser,
+  updateManagedUser,
+  deleteManagedUser,
+  resetManagedPassword,
+  fetchLogs,
+  fetchBans,
+  createBan,
+  unban,
+  deleteBan,
 } from "./actions";
 
 const savedUser = localStorage.getItem("user");
@@ -21,6 +31,9 @@ const initialState = {
   patients: [],
   patientsLoading: false,
   patientsError: null,
+  allUsers: [],
+  logs: [],
+  bans: [],
 };
 
 const userSlice = createSlice({
@@ -128,6 +141,38 @@ const userSlice = createSlice({
       .addCase(fetchPatients.rejected, (state, action) => {
         state.patientsLoading = false;
         state.patientsError = action.payload;
+      })
+      .addCase(fetchAllUsers.fulfilled, (state, action) => {
+        state.allUsers = action.payload;
+      })
+      .addCase(createManagedUser.fulfilled, (state, action) => {
+        state.allUsers.unshift(action.payload);
+      })
+      .addCase(updateManagedUser.fulfilled, (state, action) => {
+        const index = state.allUsers.findIndex((item) => item._id === action.payload._id);
+        if (index >= 0) state.allUsers[index] = action.payload;
+      })
+      .addCase(deleteManagedUser.fulfilled, (state, action) => {
+        state.allUsers = state.allUsers.filter((item) => item._id !== action.payload);
+      })
+      .addCase(resetManagedPassword.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(fetchLogs.fulfilled, (state, action) => {
+        state.logs = action.payload;
+      })
+      .addCase(fetchBans.fulfilled, (state, action) => {
+        state.bans = action.payload;
+      })
+      .addCase(createBan.fulfilled, (state, action) => {
+        state.bans.unshift(action.payload);
+      })
+      .addCase(unban.fulfilled, (state, action) => {
+        const index = state.bans.findIndex((item) => item._id === action.payload._id);
+        if (index >= 0) state.bans[index] = action.payload;
+      })
+      .addCase(deleteBan.fulfilled, (state, action) => {
+        state.bans = state.bans.filter((item) => item._id !== action.payload);
       })
       .addMatcher(
         (action) =>

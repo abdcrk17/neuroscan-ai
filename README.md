@@ -43,6 +43,24 @@ The inference service runs two models:
 - `model/config.json` + `model/model.weights.h5`: four-class tumor classification.
 - `model2/neuroscan_model_inference.keras`: binary tumor confirmation.
 
+### Switching to the upgraded model
+
+The upgraded model has **10 output classes**, whereas the original model has
+four. Keras does not save the class names inside the weights, so copy
+`model upgraded/labels.json.example` to `model upgraded/labels.json` and replace
+each placeholder with the class name at the same index used during training.
+Then add this to `backend/.env` and restart the model worker:
+
+```env
+MODEL_DIRECTORY=model upgraded
+```
+
+The model worker validates that exactly ten labels are present before starting.
+This prevents a prediction from being assigned an incorrect clinical label.
+The API also forwards the authenticated user role to the model service; patient
+responses are phrased for patients and clinician responses retain the detailed
+recommendations.
+
 When the second model detects a tumor, OpenCV also estimates the bright suspected
 region's area and its ratio to the brain mask. This measurement is heuristic and
 must not be treated as validated medical segmentation.

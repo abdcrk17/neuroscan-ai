@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { FileText, Search, Trash2, CheckCircle2, Clock, Filter } from "lucide-react";
 import { motion } from "framer-motion";
-import { deleteAnalysis, fetchAnalyses } from "../../Redux/Analyses/actions";
+import { API, deleteAnalysis, fetchAnalyses } from "../../Redux/Analyses/actions";
 import Sidebar from "../../layouts/Sidebar";
 import ClientSidebar from "../../layouts/ClientSidebar";
 import Header from "../../layouts/Header";
@@ -69,6 +69,16 @@ const HistoryPage = () => {
     return result;
   }, [items, search, filterStatus, filterClass, sortBy]);
 
+  const exportCsv = () => {
+    const params = new URLSearchParams();
+    if (filteredAndSorted.length > 0) {
+      if (search) params.set("search", search);
+      if (filterStatus !== "all") params.set("status", filterStatus);
+      if (filterClass !== "all") params.set("className", filterClass);
+    }
+    window.open(`${API}/api/analyses/export.csv?${params.toString()}`, "_blank");
+  };
+
   return (
     <div className="dashboard-layout">
       {role === "medecin" ? <Sidebar /> : <ClientSidebar />}
@@ -87,9 +97,14 @@ const HistoryPage = () => {
               <h1 style={{ fontSize: "1.75rem", margin: 0, color: "var(--color-secondary)" }}>{role === "medecin" ? "Historique des Analyses" : "Mes examens"}</h1>
             </div>
             {role === "medecin" && (
-              <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="btn-primary" onClick={() => navigate("/upload")}>
-                Nouvelle analyse
-              </motion.button>
+              <div style={{ display: "flex", gap: "0.75rem" }}>
+                <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="btn-secondary" onClick={exportCsv}>
+                  Export CSV
+                </motion.button>
+                <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="btn-primary" onClick={() => navigate("/upload")}>
+                  Nouvelle analyse
+                </motion.button>
+              </div>
             )}
           </motion.div>
           
@@ -129,7 +144,7 @@ const HistoryPage = () => {
               <h3>Base de données ({filteredAndSorted.length})</h3>
             </div>
             <table className="data-table">
-              <thead><tr><th>Patient / ID</th><th>Date</th><th>Résultat IA</th><th>Confiance</th><th>Statut</th><th>Actions</th></tr></thead>
+              <thead><tr style={{ background: "linear-gradient(90deg, var(--color-primary), var(--color-secondary))", color: "white" }}><th>Patient / ID</th><th>Date</th><th>Résultat IA</th><th>Confiance</th><th>Statut</th><th>Actions</th></tr></thead>
               <motion.tbody variants={containerVariants} initial="hidden" animate="visible">
                 {filteredAndSorted.map((item) => (
                   <motion.tr variants={itemVariants} key={item._id}>

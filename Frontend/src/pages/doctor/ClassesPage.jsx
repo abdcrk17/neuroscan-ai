@@ -11,28 +11,56 @@ import "../../styles/dashboard.css";
 const classLabels = {
   glioma: "Gliome",
   meningioma: "Méningiome",
-  pituitary: "Hypophyse",
+  abscess: "Abcès cérébral",
+  cyst: "Kyste cérébral",
+  ependymoma: "Épendymome",
+  neurocytoma: "Neurocytome",
+  no_tumor: "Aucune tumeur",
+  oligodendroglioma: "Oligodendrogliome",
+  pituitary: "Tumeur hypophysaire",
+  schwannoma: "Schwannome",
   notumor: "Aucune tumeur",
 };
 
 const classIcons = {
+  abscess: AlertTriangle,
+  cyst: Activity,
+  ependymoma: AlertTriangle,
   glioma: AlertTriangle,
   meningioma: Activity,
+  neurocytoma: Activity,
+  no_tumor: ShieldCheck,
+  oligodendroglioma: AlertTriangle,
   pituitary: Activity,
+  schwannoma: Activity,
   notumor: ShieldCheck,
 };
 
 const classColors = {
+  abscess: "var(--color-danger)",
+  cyst: "var(--color-warning)",
+  ependymoma: "var(--color-danger)",
   glioma: "var(--color-danger)",
   meningioma: "var(--color-warning)",
+  neurocytoma: "var(--color-primary)",
+  no_tumor: "var(--color-success)",
+  oligodendroglioma: "var(--color-danger)",
   pituitary: "var(--color-primary)",
+  schwannoma: "var(--color-warning)",
   notumor: "var(--color-success)",
 };
 
 const classBackgrounds = {
+  abscess: "var(--color-danger-light)",
+  cyst: "var(--color-warning-light)",
+  ependymoma: "var(--color-danger-light)",
   glioma: "var(--color-danger-light)",
   meningioma: "var(--color-warning-light)",
+  neurocytoma: "var(--color-primary-light)",
+  no_tumor: "var(--color-success-light)",
+  oligodendroglioma: "var(--color-danger-light)",
   pituitary: "var(--color-primary-light)",
+  schwannoma: "var(--color-warning-light)",
   notumor: "var(--color-success-light)",
 };
 
@@ -61,9 +89,16 @@ const ClassesPage = () => {
 
   const stats = useMemo(() => {
     const s = {
+      abscess: { count: 0, confSum: 0 },
+      cyst: { count: 0, confSum: 0 },
+      ependymoma: { count: 0, confSum: 0 },
       glioma: { count: 0, confSum: 0 },
       meningioma: { count: 0, confSum: 0 },
+      neurocytoma: { count: 0, confSum: 0 },
+      no_tumor: { count: 0, confSum: 0 },
+      oligodendroglioma: { count: 0, confSum: 0 },
       pituitary: { count: 0, confSum: 0 },
+      schwannoma: { count: 0, confSum: 0 },
       notumor: { count: 0, confSum: 0 },
     };
     items.forEach(item => {

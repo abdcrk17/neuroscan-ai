@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { LayoutDashboard, Users, Clock, Settings, Brain, Menu, FolderOpen } from 'lucide-react';
+import { Ban, ClipboardList, LayoutDashboard, Users, Clock, Settings, Brain, Menu, FolderOpen, UserCog } from 'lucide-react';
 import './Sidebar.css';
 import { useSelector } from 'react-redux';
 
@@ -65,6 +65,30 @@ const Sidebar = () => {
         >
           <Clock size={20} />
           <span>Historique Brut</span>
+        </NavLink>
+
+        <NavLink 
+          to="/admin/users" 
+          className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}
+        >
+          <UserCog size={20} />
+          <span>Utilisateurs</span>
+        </NavLink>
+
+        <NavLink 
+          to="/admin/bans" 
+          className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}
+        >
+          <Ban size={20} />
+          <span>Ban / Unban</span>
+        </NavLink>
+
+        <NavLink 
+          to="/admin/logs" 
+          className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}
+        >
+          <ClipboardList size={20} />
+          <span>Logs</span>
         </NavLink>
 
         <div className="sidebar-divider"></div>

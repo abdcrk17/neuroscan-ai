@@ -14,6 +14,97 @@
   z-index: 1;
 }
 
+.tumor-carousel-section {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 4rem;
+}
+
+.tumor-carousel-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.tumor-carousel-eyebrow {
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tumor-carousel-header h2 {
+  margin: 0.35rem 0;
+  color: var(--color-secondary);
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+}
+
+.tumor-carousel-header p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.tumor-carousel-controls {
+  display: flex;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.tumor-carousel-controls button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-primary);
+  background: #fff;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.tumor-carousel-controls button:hover {
+  background: var(--color-primary-light);
+  transform: translateY(-2px);
+}
+
+.tumor-carousel-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding: 0.25rem 0.1rem 0.75rem;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.tumor-carousel-track::-webkit-scrollbar { display: none; }
+
+.tumor-carousel-card {
+  flex: 0 0 calc((100% - 2rem) / 3);
+  min-height: 180px;
+  padding: 1.35rem;
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-primary);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  scroll-snap-align: start;
+}
+
+.tumor-carousel-card svg { color: var(--color-primary); }
+.tumor-carousel-card h3 { margin: 0.8rem 0 0.45rem; color: var(--color-secondary); }
+.tumor-carousel-card p { margin: 0; color: var(--color-text-muted); line-height: 1.55; }
+
+@media (max-width: 760px) {
+  .tumor-carousel-section { padding: 2rem 1.25rem 3rem; }
+  .tumor-carousel-header { align-items: start; flex-direction: column; }
+  .tumor-carousel-card { flex-basis: 86%; }
+}
+
 /* Background Glowing Orbs */
 .bg-orb {
   position: fixed;

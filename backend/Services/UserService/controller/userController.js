@@ -3,6 +3,7 @@ const user = new userModel();
 
 const USER_COOKIE_ONE = process.env.USER_COOKIE_ONE;
 const USER_COOKIE_TWO = process.env.USER_COOKIE_TWO;
+const { logActivity, requestIp } = require("../../../utils/activity");
 const cookieOptions = {
   sameSite: "Lax",
   httpOnly: true,
@@ -45,7 +46,7 @@ class userController {
   //patients login
   async patientLogin(req, res) {
     try {
-      const result = await user.patientLogin(req.body);
+      const result = await user.patientLogin({ ...req.body, ip: requestIp(req) });
       if (!result.success) {
         return res.status(result.status).json({ message: result.message });
       } else {
@@ -57,6 +58,12 @@ class userController {
         );
       }
 
+      await logActivity(req, "LOGIN", {
+        userId: result.result?._id?.toString(),
+        role: "patient",
+        name: `${result.result?.prenom || ""} ${result.result?.nom || ""}`.trim(),
+        email: result.result?.email,
+      });
       return res
         .status(result.status)
         .json({ message: result.message, user: result.result });
@@ -69,7 +76,7 @@ class userController {
   //doctors login
   async docLogin(req, res) {
     try {
-      const result = await user.docLogin(req.body);
+      const result = await user.docLogin({ ...req.body, ip: requestIp(req) });
       if (!result.success) {
         return res.status(result.status).json({ message: result.message });
       } else {
@@ -81,6 +88,12 @@ class userController {
         );
       }
 
+      await logActivity(req, "LOGIN", {
+        userId: result.result?._id?.toString(),
+        role: "medecin",
+        name: `${result.result?.prenom || ""} ${result.result?.nom || ""}`.trim(),
+        email: result.result?.email,
+      });
       return res
         .status(result.status)
         .json({ message: result.message, user: result.result });
@@ -93,6 +106,7 @@ class userController {
   //logout
   async logout(req, res) {
     try {
+      await logActivity(req, "LOGOUT");
       res.clearCookie(USER_COOKIE_ONE);
       res.clearCookie(USER_COOKIE_TWO);
       return res.status(200).json({ message: "Déconnexion réussie" });
@@ -142,6 +156,73 @@ class userController {
       message: result.message,
       ...(result.result ? { user: result.result } : {}),
     });
+  }
+
+  async allUsers(req, res) {
+    if (req.auth.role !== "medecin") return res.status(403).json({ message: "Accès réservé aux médecins" });
+    const result = await user.getAllUsers();
+    return res.status(result.status).json(result.success ? { users: result.result } : { message: result.message });
+  }
+
+  async createUser(req, res) {
+    if (req.auth.role !== "medecin") return res.status(403).json({ message: "Accès réservé aux médecins" });
+    const result = await user.createManagedUser(req.body);
+    await logActivity(req, "USER_CREATED", { targetEmail: req.body.email, targetRole: req.body.role });
+    return res.status(result.status).json(result.success ? { user: result.result, message: result.message } : { message: result.message });
+  }
+
+  async updateUser(req, res) {
+    if (req.auth.role !== "medecin") return res.status(403).json({ message: "Accès réservé aux médecins" });
+    const result = await user.updateManagedUser(req.params.id, req.body.role, req.body);
+    await logActivity(req, "USER_UPDATED", { targetId: req.params.id, targetRole: req.body.role });
+    return res.status(result.status).json(result.success ? { user: result.result, message: result.message } : { message: result.message });
+  }
+
+  async deleteUser(req, res) {
+    if (req.auth.role !== "medecin") return res.status(403).json({ message: "Accès réservé aux médecins" });
+    const result = await user.deleteManagedUser(req.params.id, req.query.role);
+    await logActivity(req, "USER_DELETED", { targetId: req.params.id, targetRole: req.query.role });
+    return res.status(result.status).json({ message: result.message });
+  }
+
+  async resetUserPassword(req, res) {
+    if (req.auth.role !== "medecin") return res.status(403).json({ message: "Accès réservé aux médecins" });
+    const result = await user.resetManagedPassword(req.params.id, req.body.role);
+    await logActivity(req, "PASSWORD_RESET", { targetId: req.params.id, targetRole: req.body.role });
+    return res.status(result.status).json({ message: result.message });
+  }
+
+  async logs(req, res) {
+    if (req.auth.role !== "medecin") return res.status(403).json({ message: "Accès réservé aux médecins" });
+    const result = await user.getLogs();
+    return res.status(result.status).json(result.success ? { logs: result.result } : { message: result.message });
+  }
+
+  async bans(req, res) {
+    if (req.auth.role !== "medecin") return res.status(403).json({ message: "Accès réservé aux médecins" });
+    const result = await user.getBans();
+    return res.status(result.status).json(result.success ? { bans: result.result } : { message: result.message });
+  }
+
+  async ban(req, res) {
+    if (req.auth.role !== "medecin") return res.status(403).json({ message: "Accès réservé aux médecins" });
+    const result = await user.ban(req.body, req.auth);
+    await logActivity(req, "BAN_CREATED", { type: req.body.type, value: req.body.value });
+    return res.status(result.status).json(result.success ? { ban: result.result } : { message: result.message });
+  }
+
+  async unban(req, res) {
+    if (req.auth.role !== "medecin") return res.status(403).json({ message: "Accès réservé aux médecins" });
+    const result = await user.unban(req.params.id);
+    await logActivity(req, "BAN_DISABLED", { banId: req.params.id });
+    return res.status(result.status).json(result.success ? { ban: result.result } : { message: result.message });
+  }
+
+  async deleteBan(req, res) {
+    if (req.auth.role !== "medecin") return res.status(403).json({ message: "Accès réservé aux médecins" });
+    const result = await user.deleteBan(req.params.id);
+    await logActivity(req, "BAN_DELETED", { banId: req.params.id });
+    return res.status(result.status).json({ message: result.message });
   }
 }
 

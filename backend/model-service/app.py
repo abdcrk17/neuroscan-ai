@@ -11,9 +11,9 @@ from flask_cors import CORS
 from tensorflow.keras.models import load_model, model_from_json
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-MODEL_DIR = BASE_DIR / "model"
+MODEL_DIR = BASE_DIR / os.getenv("MODEL_DIRECTORY", "model upgraded")
 SECONDARY_MODEL_PATH = BASE_DIR / "model2" / "neuroscan_model_inference.keras"
-CLASS_NAMES = ["glioma", "meningioma", "notumor", "pituitary"]
+DEFAULT_CLASS_NAMES = ["glioma", "meningioma", "notumor", "pituitary"]
 
 ADVICE = {
     "en": {
@@ -36,19 +36,116 @@ ADVICE = {
     },
 }
 
+# The upgraded classifier's class order, supplied with the trained model.
+UPGRADED_CLASS_ADVICE = {
+    "abscess": "Suspicion d'abcès cérébral : évaluation médicale urgente requise.",
+    "cyst": "Aspect compatible avec un kyste cérébral : avis neurologique recommandé.",
+    "ependymoma": "Aspect compatible avec un épendymome : avis neurochirurgical recommandé.",
+    "glioma": "Aspect compatible avec un gliome : avis neurochirurgical recommandé.",
+    "meningioma": "Aspect compatible avec un méningiome : avis spécialisé recommandé.",
+    "neurocytoma": "Aspect compatible avec un neurocytome : avis neurochirurgical recommandé.",
+    "no_tumor": "Aucune tumeur détectée par le modèle. L'interprétation médicale reste nécessaire.",
+    "oligodendroglioma": "Aspect compatible avec un oligodendrogliome : bilan spécialisé recommandé.",
+    "pituitary": "Aspect compatible avec une tumeur hypophysaire : bilan endocrinologique recommandé.",
+    "schwannoma": "Aspect compatible avec un schwannome : avis spécialisé recommandé.",
+}
+
 app = Flask(__name__)
 CORS(app)
+
+
+def load_class_names(expected_count):
+    """Load the ordered output labels stored beside a model.
+
+    Keras weight files only preserve the number of output neurons, not the
+    class names used during training.  Keeping labels in a separate file
+    prevents an output index from being shown as the wrong diagnosis.
+    """
+    labels_path = MODEL_DIR / "labels.json"
+    if labels_path.is_file():
+        labels = json.loads(labels_path.read_text(encoding="utf-8"))
+    elif MODEL_DIR.name == "model":
+        labels = DEFAULT_CLASS_NAMES
+    else:
+        raise RuntimeError(
+            f"{labels_path} is required for this model. It must contain the "
+            "ordered class names used during training."
+        )
+
+    if not isinstance(labels, list) or not all(
+        isinstance(label, str) and label.strip() for label in labels
+    ):
+        raise RuntimeError(f"{labels_path} must be a JSON array of non-empty strings")
+    if len(labels) != expected_count:
+        raise RuntimeError(
+            f"{labels_path} has {len(labels)} labels, but the model has "
+            f"{expected_count} outputs."
+        )
+    return labels
 
 
 def load_saved_model():
     config = json.loads((MODEL_DIR / "config.json").read_text(encoding="utf-8"))
     model = model_from_json(json.dumps(config))
     model.load_weights(MODEL_DIR / "model.weights.h5")
-    return model
+    output_count = int(model.output_shape[-1])
+    has_input_multiplier = any(
+        layer.get("class_name") == "Multiply"
+        for layer in config.get("config", {}).get("layers", [])
+    )
+    return model, load_class_names(output_count), has_input_multiplier
 
 
-MODEL = load_saved_model()
+MODEL, CLASS_NAMES, NORMALIZE_INPUT = load_saved_model()
 SECONDARY_MODEL = load_model(SECONDARY_MODEL_PATH, compile=False)
+
+
+def advice_for_role(class_name, language, user_role):
+    if class_name in UPGRADED_CLASS_ADVICE:
+        base_advice = UPGRADED_CLASS_ADVICE[class_name]
+        if user_role == "patient":
+            return [
+                base_advice,
+                "Votre médecin examinera ce résultat avec vous avant toute décision.",
+            ]
+        return [
+            base_advice,
+            "Corréler avec l'interprétation IRM, les séquences complémentaires et l'histoire clinique.",
+            "Une confirmation spécialisée est nécessaire avant toute décision thérapeutique.",
+        ]
+    localized_advice = ADVICE.get(language, ADVICE["fr"]).get(class_name)
+    if not localized_advice:
+        localized_advice = {
+            "fr": [
+                f"Classe détectée : {class_name}",
+                "Une interprétation médicale est requise.",
+                "Discutez du résultat avec un professionnel de santé.",
+            ],
+            "en": [
+                f"Detected class: {class_name}",
+                "Medical interpretation is required.",
+                "Discuss this result with a healthcare professional.",
+            ],
+            "ar": [
+                f"الفئة المكتشفة: {class_name}",
+                "التفسير الطبي مطلوب.",
+                "ناقش هذه النتيجة مع مختص في الرعاية الصحية.",
+            ],
+        }.get(language, [
+            f"Classe détectée : {class_name}",
+            "Une interprétation médicale est requise.",
+            "Discutez du résultat avec un professionnel de santé.",
+        ])
+    if user_role == "patient":
+        return [
+            localized_advice[0],
+            {
+                "fr": "Votre médecin examinera ce résultat avec vous.",
+                "en": "Your clinician will review this result with you.",
+                "ar": "سيقوم طبيبك بمراجعة هذه النتيجة معك.",
+            }.get(language, "Votre médecin examinera ce résultat avec vous."),
+        ]
+    return localized_advice
 
 
 def estimate_tumor_region(image, pixel_spacing_mm=0.796):
@@ -138,7 +235,9 @@ def predict_image(image_path):
     if image_bgr is None:
         raise ValueError("The uploaded file is not a readable image")
     image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
-    image = cv2.resize(image_rgb, (224, 224)).astype(np.float32) / 255.0
+    image = cv2.resize(image_rgb, (224, 224)).astype(np.float32)
+    if NORMALIZE_INPUT:
+        image /= 255.0
     batch = np.expand_dims(image, axis=0)
 
     predictions = MODEL.predict(batch, verbose=0)[0]
@@ -172,7 +271,7 @@ def predict_image(image_path):
             else None
         ),
         "models": {
-            "classification": "EfficientNetB0 four-class model",
+            "classification": f"{MODEL_DIR.name} ({len(CLASS_NAMES)} classes)",
             "detection": "model2 binary CNN",
         },
     }
@@ -187,6 +286,8 @@ def health():
                 "classification": "loaded",
                 "binary_detection": "loaded",
             },
+            "classification_model": MODEL_DIR.name,
+            "classification_classes": CLASS_NAMES,
         }
     )
 
@@ -205,7 +306,12 @@ def predict():
             uploaded.save(temp_file)
         result = predict_image(temp_path)
         language = request.form.get("language", "fr")
-        result["advice"] = ADVICE.get(language, ADVICE["fr"])[result["class_name"]]
+        user_role = request.form.get("user_role", "medecin")
+        if user_role not in {"medecin", "patient"}:
+            return jsonify({"error": "user_role must be medecin or patient"}), 400
+        result["advice"] = advice_for_role(
+            result["class_name"], language, user_role
+        )
         return jsonify(result)
     except Exception as error:
         return jsonify({"error": str(error)}), 500
